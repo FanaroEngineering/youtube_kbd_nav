@@ -1,3 +1,23 @@
+## 1.1.0
+
+- Migrated to *Manifest V3*, since Chrome and Edge no longer support Manifest V2.
+- Caught up with YouTube's current HTML, which had broken most shortcuts:
+    - Thumbnails are now mostly `yt-lockup-view-model`s: cycling works again on the video page's sidebar, search results, channels (now under `/@handle`) and playlists.
+    - Ads and hidden thumbnails are skipped, and so are the thumbnails of the pages YouTube keeps hidden in the background after you navigate away from them.
+    - Like, dislike, subscribe, description, comment box, "Play all" and notification buttons all have new selectors.
+    - <kbd>Ctrl</kbd> + <kbd>y</kbd> now adds to Watch Later with a single press, for thumbnails and on video pages, through YouTube's new menus.
+    - Unsubscribing goes through YouTube's new notifications menu; press <kbd>e</kbd> again to confirm.
+- Fixed a few bugs:
+    - The URL was read before YouTube's navigations finished, so thumbnails were often looked up with the previous page's selectors.
+    - Channels with "watch" in their name were treated as video pages.
+    - Going past the last thumbnail could go out of bounds.
+    - Shortened links (<kbd>b</kbd>) kept the other URL parameters, making them invalid.
+    - <kbd>=</kbd> navigated to `null` when the channel link wasn't found.
+    - The player's decoration now reflects whether it is actually focused, and its listeners aren't added again on every navigation.
+    - Highlighting a thumbnail no longer wipes YouTube's own inline styles from it.
+- Migrated to Dart 3: null safety, `package:web` and `dart:js_interop` instead of the deprecated `dart:html` and `package:js`, and `package:lints` instead of `pedantic`.
+- The build now uses `dart compile js`, and CI uses the official `setup-dart` action.
+
 ## 1.0.2
 
 - More comprehensive fix to shortcuts still working when typing in an input field.

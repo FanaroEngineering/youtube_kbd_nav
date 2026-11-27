@@ -2,7 +2,7 @@ name: youtube_kbd_nav
 description: >-
   A keyboard navigation extension for YouTube, enabling more accessibility
   shortcuts on the platform.
-version: 1.0.1
+version: 1.1.0
 publish_to: none
 
 environment:
