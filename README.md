@@ -5,7 +5,7 @@
 <p align="center">
   <a href="https://github.com/FanaroEngineering/youtube_kbd_nav/releases"><img src="https://img.shields.io/github/downloads/FanaroEngineering/youtube_kbd_nav/total.svg" alt="Releases/Downloads" /></a>
   <a href="https://gitter.im/youtube_kbd_nav/community"><img src="https://badges.gitter.im/youtube_kbd_nav/community.svg" alt="Gitter" /></a>
-  <a href="https://github.com/FanaroEngineering/youtube_kbd_nav/actions"><img src="https://github.com/FanaroEngineering/youtube_kbd_nav/workflows/Dart%20%7C%7C%20Tests%20%7C%20Formatting%20%7C%20Analyzer/badge.svg?branch=master" alt="Github CI" /></a>
+  <a href="https://github.com/FanaroEngineering/youtube_kbd_nav/actions/workflows/dart.yml"><img src="https://github.com/FanaroEngineering/youtube_kbd_nav/actions/workflows/dart.yml/badge.svg?branch=master" alt="Github CI" /></a>
   <a href="https://www.codefactor.io/repository/github/fanaroengineering/youtube_kbd_nav/overview/master"><img src="https://www.codefactor.io/repository/github/fanaroengineering/youtube_kbd_nav/badge/master" alt="Codefactor" /></a>
   <a href="https://www.buymeacoffee.com/psygo"><img src="assets/buy_me_a_coffee_shield.svg" alt="Buy me a coffee! | Sponsor Me!" /></a>
 </p>
@@ -74,13 +74,17 @@
           >
         </li>
         <li>
-          <a href="#22-building-with-dart2js"
-            >2.2. Building with <code>dart2js</code></a
+          <a href="#22-building-with-dart-compile-js"
+            >2.2. Building with <code>dart compile js</code></a
           >
         </li>
+        <li><a href="#23-testing">2.3. Testing</a></li>
         <li>
-          <a href="#23-visualizing-the-extensions-design-with-uml"
-            >2.3. Visualizing the Extension&#39;s Design with UML</a
+          <a href="#24-keeping-up-with-youtube">2.4. Keeping Up with YouTube</a>
+        </li>
+        <li>
+          <a href="#25-visualizing-the-extensions-design-with-uml"
+            >2.5. Visualizing the Extension&#39;s Design with UML</a
           >
         </li>
       </ul>
@@ -104,9 +108,9 @@ Do you have any complaints? Or suggestions for improvements? Then [create an iss
 
 ### 1.1. Releases
 
-Currently, this extension is in its *alpha* stage. Basically, only the first sketch is available to a small amount of users. I expect that, in 1-2 weeks, we will be able to enter a *beta*; and, hopefully, in a month, a first public release on the Chrome Firefox and Edge's extension stores.
+The extension is available on the Chrome, Firefox and Edge extension stores (see below).
 
-You can directly download this extension's files from the [Releases][release_link] page.
+You can also directly download this extension's files from the [Releases][release_link] page.
 
 
 [release_link]: https://github.com/FanaroEngineering/youtube_kbd_nav/releases
@@ -174,7 +178,7 @@ If, due to a mistake, the table below isn't working as expected, go to the [`lib
 | <kbd>Ctrl</kbd> + <kbd>q</kbd>     | New Tab to YouTube Home                                 |
 | <kbd>h</kbd>                       | YouTube History                                         |
 | <kbd>Ctrl</kbd> + <kbd>h</kbd>     | New Tab to YouTube History                              |
-| <kbd>e</kbd>                       | Toggle subscription to the channel<sup>1</sup>          |
+| <kbd>e</kbd>                       | Toggle subscription to the channel<sup>1 \| 9</sup>    |
 | <kbd>v</kbd>                       | Like the video<sup>1</sup>                              |
 | <kbd>n</kbd>                       | Dislike the video<sup>1</sup>                           |
 | <kbd>b</kbd>                       | Copies the shortened URL of the video<sup>2</sup>       |
@@ -187,7 +191,7 @@ If, due to a mistake, the table below isn't working as expected, go to the [`lib
 | <kbd>=</kbd>                       | Go to the video's channel<sup>2</sup>                   |
 | <kbd>Ctrl</kbd> + <kbd>=</kbd>     | Go to the video's channel on a new tab<sup>2</sup>      |
 | <kbd>\\</kbd>                      | Toggle the video player's focus<sup>5</sup>             |
-| <kbd>w</kbd>                       | Toggle Picture-in-Picture (PIP) mode                    |
+| <kbd>w</kbd>                       | Toggle Picture-in-Picture (PIP) mode<sup>10</sup>       |
 | <kbd>.</kbd>                       | Go to the Watch Later playlist<sup>8</sup>              |
 | <kbd>Ctrl</kbd> + <kbd>.</kbd>     | Go to the Watch Later playlist in a new tab<sup>8</sup> |
 
@@ -197,9 +201,13 @@ If, due to a mistake, the table below isn't working as expected, go to the [`lib
 <sub>3: The comment section needs to be loaded for this to work.</sub> \
 <sub>4: Since YouTube doesn't expose the channel's link when you're on a video page, this shortcut won't work on video pages.</sub> \
 <sub>5: Changes the decoration of the video player.</sub> \
-<sub>6: You actually have to press it twice, once for the popup and another when the popup is on the screen.</sub> \
+<sub>6: Adds the selected thumbnail or, if no thumbnail is selected and you're on a video page, the video itself.</sub> \
 <sub>7: The extension logo appears right next to YouTube's when the extension is enabled.</sub> \
-<sub>8: Once in the Watch Later playlist page, press <kbd>.</kbd> again to play the videos.</sub>
+<sub>8: Once in the Watch Later playlist page, press <kbd>.</kbd> again to play the videos.</sub> \
+<sub>9: To unsubscribe, press it once to open YouTube's "Unsubscribe from ...?" dialog, and then again to confirm it.</sub> \
+<sub>10: Not available on Firefox, which doesn't implement the Picture-in-Picture API &mdash; use Firefox's own Picture-in-Picture button instead.</sub>
+
+Some of these shortcuts (subscribing, and adding to Watch Later) rely on YouTube's labels being in English, since nothing else tells those menu items apart.
 
 
 [kbd_dart]: lib/src/kbd.dart
@@ -262,7 +270,7 @@ If, due to a mistake, the table below isn't working as expected, go to the [`lib
 
 [webdriver]: https://pub.dev/packages/webdriver
 
-### 2.2. Building with `dart2js`
+### 2.2. Building with `dart compile js`
 
 Originally, I was using the [webdev][webdev_docs] with the discontinued [webext][webext_github], but they both add way too much stuff to something that should be way simpler.
 
@@ -270,14 +278,15 @@ Originally, I was using the [webdev][webdev_docs] with the discontinued [webext]
 
 Basically, [a JS browser extension consists of very few specific JS files][mdn_ext_docs], so, when using Dart, the only things you will end up needing to do are:
 
-1. Use `dart2js` to convert Dart to JS.
+1. Use `dart compile js` to convert Dart to JS.
     - For example:
         ```sh
-        dart2js --csp -On -o build/content.dart.js web/content.dart
+        dart compile js --csp -O4 --no-source-maps -o build/content.dart.js web/content.dart
         ```
-        - The `-O{0|1|2|3|4}` argument refers to the optimizations `dart2js` is allowed to do. The higher the more aggressive &mdash; which might cause problems. Refer to [`dart2js` docs][dart2js_docs] for more info.
-        - The `--csp` option: *disables dynamic generation of code in the generated output. This is necessary to satisfy CSP restrictions*. Check out the [`dart2js` docs][dart2js_docs] for more info.
-1. Pack it into a zip file.
+        - The `-O{0|1|2|3|4}` argument refers to the optimizations the compiler is allowed to do. The higher the more aggressive &mdash; which might cause problems. Refer to the [`dart compile js` docs][dart2js_docs] for more info.
+        - The `--csp` option: *disables dynamic generation of code in the generated output. This is necessary to satisfy CSP restrictions*. Check out the [`dart compile js` docs][dart2js_docs] for more info.
+1. Copy `web/manifest.json` (a [Manifest V3][manifest_v3] one &mdash; Chrome and Edge no longer support Manifest V2) and the icon next to it.
+1. Pack it into a zip file, with `manifest.json` at its root.
     - For example, in Powershell:
         ```ps1
         $compress = @{
@@ -288,33 +297,51 @@ Basically, [a JS browser extension consists of very few specific JS files][mdn_e
         Compress-Archive @compress
         ```
 
-The script(s) to create the build are all in the [`tool`][tool_folder] folder<sup>*</sup>.
-
----
-
-<sub>\* : The shell (`build.sh`) version hasn't yet been tested.</sub>
+The scripts that do all of that are in the [`tool`][tool_folder] folder &mdash; `tool/build.sh` or `tool/build.ps1` &mdash; and output both the `build` folder (which you can load unpacked into the browser) and `build/build.zip`.
 
 
-[dart2js_docs]: https://dart.dev/tools/dart2js
+[dart2js_docs]: https://dart.dev/tools/dart-compile#js
+[manifest_v3]: https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3
 [mdn_ext_docs]: https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions
 [tool_folder]: https://github.com/FanaroEngineering/youtube_kbd_nav/tree/master/tool
 [webdev_docs]: https://dart.dev/tools/webdev
 [webext_github]: https://github.com/dart-browser/webext
 
-### 2.3. Visualizing the Extension's Design with UML
+### 2.3. Testing
 
-The UML diagram at the root of the project has been generated with the the help of the &mdash; great &mdash; [`dcdg`][dcdg_on_pub] Dart package. The standard output is based on the PlantUML standard and, if you use VS Code, you can visualize it by installing [GraphViz][graphviz_download] and the [PlantUML VS Code Extension][plantuml_vscode].
+The tests run on Chrome (see `dart_test.yaml`), which needs to be installed:
+
+```sh
+dart test
+```
+
+Most tests mount a small copy of YouTube's DOM on the test page and check that the extension finds and clicks the right elements.
+
+### 2.4. Keeping Up with YouTube
+
+YouTube changes its HTML every now and then, which is what usually breaks this extension. When a shortcut stops working, inspect the page (DevTools) and update the corresponding selector &mdash; they're all in [`lib/src/components`][components_folder] &mdash; along with the copy of YouTube's DOM in the corresponding test. A few things to keep in mind:
+
+- YouTube is a single-page app: pages you visited earlier stay in the DOM, hidden, so queries should be scoped to the page on screen (`activePage`).
+- Most thumbnails are `yt-lockup-view-model`s nowadays, and YouTube's class names are generated (e.g. `ytLockupViewModelContentImage`), so prefer tag names, ids and `href`s over classes.
+- Menus and dialogs are only rendered (in `ytd-popup-container`) after the button that opens them is clicked.
+
+
+[components_folder]: lib/src/components
+
+### 2.5. Visualizing the Extension's Design with UML
+
+The UML diagram in the `docs` folder has been generated with the the help of the &mdash; great &mdash; [`dcdg`][dcdg_on_pub] Dart package. The standard output is based on the PlantUML standard and, if you use VS Code, you can visualize it by installing [GraphViz][graphviz_download] and the [PlantUML VS Code Extension][plantuml_vscode].
 
 Activate `dcdg` with:
 
 ```sh
-pub global activate dcdg # only necessary once
+dart pub global activate dcdg # only necessary once
 ```
 
 Then generate the UML diagram with:
 
 ```sh
-pub global run dcdg -o uml.puml
+dart pub global run dcdg -o docs/uml.puml
 ```
 
 
