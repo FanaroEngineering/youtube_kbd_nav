@@ -1,43 +1,92 @@
 class UrlHandler {
   static const String youtubeHome = 'https://www.youtube.com',
       history = 'https://www.youtube.com/feed/history',
-      watchLater = 'https://www.youtube.com/playlist?list=WL',
-      _watchTags = 'ytd-compact-video-renderer, '
+      watchLater = 'https://www.youtube.com/playlist?list=WL';
+
+  // Most of YouTube's thumbnails are now `yt-lockup-view-model`s. The older
+  // `ytd-*-renderer`s are kept around because YouTube still uses some of them
+  // and A/B-tests the rest.
+  //
+  // Selectors can match nested elements (e.g. a `ytd-rich-item-renderer`
+  // wraps a `yt-lockup-view-model`), in which case only the outermost one is
+  // used. See `Thumbnails`.
+  static const String _watchTags =
+          'ytd-watch-next-secondary-results-renderer yt-lockup-view-model, '
+          'ytd-compact-video-renderer, '
           'ytd-compact-radio-renderer, '
           'ytd-compact-playlist-renderer, '
           'ytd-compact-movie-renderer',
-      _historyTags = 'ytd-video-renderer',
-      _resultsTags = 'ytd-video-renderer, '
+      _historyTags =
+          'ytd-video-renderer, '
+          'yt-lockup-view-model, '
+          'ytm-shorts-lockup-view-model',
+      _resultsTags =
+          'ytd-video-renderer, '
+          'ytd-channel-renderer, '
+          'ytd-playlist-renderer, '
           'ytd-radio-renderer, '
-          'ytd-playlist-renderer, '
-          'ytd-channel-renderer',
-      _homeTags = 'ytd-rich-item-renderer',
-      _channelTags = 'ytd-video-renderer, '
+          'ytd-movie-renderer, '
+          'yt-lockup-view-model, '
+          'ytm-shorts-lockup-view-model',
+      _homeTags =
+          'ytd-rich-item-renderer, '
+          'ytd-video-renderer, '
           'ytd-grid-video-renderer, '
-          'ytd-channel-video-renderer, '
+          'yt-lockup-view-model, '
+          'ytm-shorts-lockup-view-model',
+      _channelTags =
+          'ytd-rich-item-renderer, '
+          'ytd-video-renderer, '
+          'ytd-grid-video-renderer, '
           'ytd-playlist-renderer, '
-          'ytd-grid-channel-renderer',
-      _playlistTags = 'ytd-playlist-video-renderer';
+          'ytd-channel-renderer, '
+          'ytd-grid-channel-renderer, '
+          'yt-lockup-view-model, '
+          'ytm-shorts-lockup-view-model',
+      _playlistTags =
+          'ytd-playlist-video-renderer, '
+          'yt-lockup-view-model';
 
-  static String tags(String url) => url.contains('watch')
-      ? _watchTags
-      : url.contains('history')
-          ? _historyTags
-          : url.contains('playlist')
-              ? _playlistTags
-              : url.contains('results')
-                  ? _resultsTags
-                  : url.contains(RegExp('/c|/channel|/user'))
-                      ? _channelTags
-                      : _homeTags;
+  static String _path(String url) => Uri.tryParse(url)?.path ?? '';
+
+  static String tags(String url) {
+    final String path = _path(url);
+
+    if (path == '/watch') return _watchTags;
+    if (path.startsWith('/feed/history')) return _historyTags;
+    if (path == '/playlist') return _playlistTags;
+    if (path == '/results') return _resultsTags;
+    if (isChannel(url)) return _channelTags;
+    return _homeTags;
+  }
+
+  static bool isVideo(String url) => _path(url) == '/watch';
+
+  static bool isPlaylist(String url) => _path(url) == '/playlist';
+
+  static bool isWatchLater(String url) =>
+      isPlaylist(url) && Uri.tryParse(url)?.queryParameters['list'] == 'WL';
+
+  /// Channels are mostly under `/@handle` nowadays, but the older formats
+  /// still work.
+  static bool isChannel(String url) {
+    final String path = _path(url);
+    return path.startsWith('/@') ||
+        path.startsWith('/channel/') ||
+        path.startsWith('/c/') ||
+        path.startsWith('/user/');
+  }
 
   static String prefixedLink(String url) =>
       url.startsWith('https://') ? url : youtubeHome + url;
 
-  static String shortenLink(String url) {
-    final List<String> splitLink = url.split('watch?v=');
-    final String videoCode = splitLink[1];
-
-    return 'https://youtu.be/$videoCode';
+  /// `https://www.youtube.com/watch?v=<id>&...` → `https://youtu.be/<id>`.
+  ///
+  /// Returns `null` if [url] isn't a video's URL.
+  static String? shortenLink(String url) {
+    final String? videoId = Uri.tryParse(url)?.queryParameters['v'];
+    return videoId == null || videoId.isEmpty
+        ? null
+        : 'https://youtu.be/$videoId';
   }
 }

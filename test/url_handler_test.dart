@@ -1,49 +1,92 @@
-import 'package:test/test.dart' show expect, group, test;
-
+import 'package:test/test.dart' show contains, expect, group, isNull, test;
 import 'package:youtube_kbd_nav/youtube_kbd_nav.dart' show UrlHandler;
 
 void main() {
   group('URL to Tag Conversion |', () {
     test('Main Page', () {
-      const String url = 'https://www.youtube.com/';
+      final String tags = UrlHandler.tags('https://www.youtube.com/');
 
-      final String tags = UrlHandler.tags(url);
-
-      expect(tags, 'ytd-rich-item-renderer');
+      expect(tags, contains('ytd-rich-item-renderer'));
     });
 
     test('Watch Page', () {
-      const String url = 'https://www.youtube.com/watch';
-
-      final String tags = UrlHandler.tags(url);
+      final String tags = UrlHandler.tags(
+        'https://www.youtube.com/watch?v=code',
+      );
 
       expect(
-          tags,
-          'ytd-compact-video-renderer, '
-          'ytd-compact-radio-renderer, '
-          'ytd-compact-playlist-renderer, '
-          'ytd-compact-movie-renderer');
+        tags,
+        contains(
+          'ytd-watch-next-secondary-results-renderer yt-lockup-view-model',
+        ),
+      );
+      expect(tags, contains('ytd-compact-video-renderer'));
     });
 
     test('Search Results Page', () {
-      const String url = 'https://www.youtube.com/results?search';
+      final String tags = UrlHandler.tags(
+        'https://www.youtube.com/results?search_query=dart',
+      );
 
-      final String tags = UrlHandler.tags(url);
+      expect(tags, contains('ytd-video-renderer'));
+      expect(tags, contains('ytd-channel-renderer'));
+      expect(tags, contains('yt-lockup-view-model'));
+    });
 
-      expect(
-          tags,
-          'ytd-video-renderer, '
-          'ytd-radio-renderer, '
-          'ytd-playlist-renderer, '
-          'ytd-channel-renderer');
+    test('Playlist Page', () {
+      final String tags = UrlHandler.tags(
+        'https://www.youtube.com/playlist?list=WL',
+      );
+
+      expect(tags, contains('ytd-playlist-video-renderer'));
+      expect(tags, contains('yt-lockup-view-model'));
+    });
+
+    test('Channel Pages', () {
+      for (final String url in <String>[
+        'https://www.youtube.com/@Fireship',
+        'https://www.youtube.com/@Fireship/videos',
+        'https://www.youtube.com/channel/UCsBjURrPoezykLs9EqgamOA',
+        'https://www.youtube.com/c/Fireship',
+        'https://www.youtube.com/user/someone',
+      ]) {
+        expect(UrlHandler.isChannel(url), true, reason: url);
+        expect(UrlHandler.tags(url), contains('ytd-grid-video-renderer'));
+      }
+    });
+
+    test('A channel whose name contains "watch" isn\'t a video page', () {
+      const String url = 'https://www.youtube.com/@WatchMojo';
+
+      expect(UrlHandler.isVideo(url), false);
+      expect(UrlHandler.isChannel(url), true);
     });
 
     test('Default Page', () {
-      const String url = '';
+      expect(UrlHandler.tags(''), UrlHandler.tags('https://www.youtube.com/'));
+      expect(
+        UrlHandler.tags('https://www.youtube.com/feed/subscriptions'),
+        UrlHandler.tags('https://www.youtube.com/'),
+      );
+    });
+  });
 
-      final String tags = UrlHandler.tags(url);
+  group('Page Types |', () {
+    test('Video Page', () {
+      expect(UrlHandler.isVideo('https://www.youtube.com/watch?v=code'), true);
+      expect(UrlHandler.isVideo('https://www.youtube.com/'), false);
+    });
 
-      expect(tags, 'ytd-rich-item-renderer');
+    test('Watch Later Playlist', () {
+      expect(UrlHandler.isWatchLater(UrlHandler.watchLater), true);
+      expect(
+        UrlHandler.isWatchLater('https://www.youtube.com/playlist?list=WL&a=b'),
+        true,
+      );
+      expect(
+        UrlHandler.isWatchLater('https://www.youtube.com/playlist?list=PL123'),
+        false,
+      );
     });
   });
 
@@ -53,18 +96,31 @@ void main() {
 
       final String completeLink = UrlHandler.prefixedLink(link);
 
-      expect(completeLink, 'https://www.youtube.com' + link);
+      expect(completeLink, 'https://www.youtube.com$link');
     });
   });
 
   group('Link Shortening |', () {
-    test('Same link shortening youtube does when you right-click on a video',
-        () {
-      const String completeLink = 'https://www.youtube.com/watch?v=code';
+    test(
+      'Same link shortening youtube does when you right-click on a video',
+      () {
+        const String completeLink = 'https://www.youtube.com/watch?v=code';
 
-      final String shortenedLink = UrlHandler.shortenLink(completeLink);
+        final String? shortenedLink = UrlHandler.shortenLink(completeLink);
 
-      expect(shortenedLink, 'https://youtu.be/code');
+        expect(shortenedLink, 'https://youtu.be/code');
+      },
+    );
+
+    test('Drops the other parameters (playlist, timestamp, etc.)', () {
+      const String completeLink =
+          'https://www.youtube.com/watch?v=code&list=PL123&index=2&t=42s';
+
+      expect(UrlHandler.shortenLink(completeLink), 'https://youtu.be/code');
+    });
+
+    test('Only videos can be shortened', () {
+      expect(UrlHandler.shortenLink('https://www.youtube.com/'), isNull);
     });
   });
 }

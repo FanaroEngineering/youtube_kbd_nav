@@ -19,7 +19,7 @@ class Cycle {
   bool get uncycled => total == -1;
 
   @override
-  bool operator ==(Object cycle) => cycle is Cycle && total == cycle.total;
+  bool operator ==(Object other) => other is Cycle && total == other.total;
 
   @override
   int get hashCode => total.hashCode;

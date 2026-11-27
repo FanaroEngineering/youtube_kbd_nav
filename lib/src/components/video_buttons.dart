@@ -1,130 +1,217 @@
-import 'dart:html' show AnchorElement, Document, document, Element;
+import 'dart:async' show Future;
 
 import 'package:meta/meta.dart' show immutable;
+import 'package:web/web.dart'
+    show Document, Element, HTMLAnchorElement, HTMLElement, document;
 
 import '../utils/annotations.dart' show VisibleForTesting;
+import '../utils/dom.dart';
+import '../utils/popups.dart' show Popups;
+import 'thumbnails.dart' show Thumbnails;
 
-enum DescriptionState { showMore, showLess }
-
+/// The buttons on a video's page.
+///
+/// Some of these rely on YouTube's (English) labels, as there's nothing else
+/// telling the buttons and menu items apart.
 @immutable
 class VideoButtons {
-  final DescriptionState _descriptionState;
   final Document _document;
 
-  VideoButtons({
-    DescriptionState descriptionState = DescriptionState.showLess,
-    @VisibleForTesting.document() Document doc,
-  })  : _descriptionState = descriptionState,
-        _document = doc ?? document;
+  VideoButtons({@VisibleForTesting.document() Document? doc})
+    : _document = doc ?? document;
 
-  void addToWatchLater() {
-    const String playlistItemsQuery =
-        'yt-formatted-string.ytd-playlist-add-to-option-renderer';
-    final List<Element> playlistItems =
-        document.querySelectorAll(playlistItemsQuery);
+  Popups get _popups => Popups(doc: _document);
 
-    if (playlistItems.isNotEmpty) {
-      final Element watchLater = playlistItems
-          .where(
-              (Element element) => element.text.toLowerCase() == 'watch later')
-          .first;
-      watchLater.click();
+  /// YouTube keeps the video page (`ytd-watch-flexy`) around, hidden, even
+  /// when on other pages. And other pages stay around, hidden, while on the
+  /// video page.
+  Element get _watchPage =>
+      _document.querySelector('ytd-watch-flexy:not([hidden])') ??
+      _document.activePage;
+
+  /// The title, channel, buttons and description below the video.
+  Element get _metadata =>
+      _watchPage.querySelector('ytd-watch-metadata') ?? _watchPage;
+
+  // --------------------------------------------------------------------------
+  // Like & Dislike
+
+  void like() => _metadata.queryFirstOf(const <String>[
+    'like-button-view-model button',
+    '#segmented-like-button button',
+    'ytd-toggle-button-renderer button',
+  ])?.click();
+
+  void dislike() => _metadata.queryFirstOf(const <String>[
+    'dislike-button-view-model button',
+    '#segmented-dislike-button button',
+  ])?.click();
+
+  // --------------------------------------------------------------------------
+  // Subscription
+
+  /// Subscribes, or starts unsubscribing.
+  ///
+  /// Unsubscribing goes through YouTube's notifications menu ("Subscribed ▾")
+  /// and then YouTube asks for a confirmation, which you give by toggling
+  /// again.
+  Future<void> toggleSubscription() async {
+    final Element? confirmUnsubscribe = _unsubscribeConfirmation;
+    if (confirmUnsubscribe != null) {
+      confirmUnsubscribe.click();
+      return;
+    }
+
+    final Element? renderer = _metadata.queryFirstOf(const <String>[
+      '#subscribe-button ytd-subscribe-button-renderer',
+      'ytd-subscribe-button-renderer',
+    ]);
+    if (renderer == null) return;
+
+    final Element? notificationsMenuButton = renderer.querySelector(
+      '#notification-preference-button button',
+    );
+    // While unsubscribed, YouTube keeps the notifications button in the DOM,
+    // but marks it as `invisible`.
+    final bool isSubscribed =
+        renderer.hasAttribute('subscribed') ||
+        (notificationsMenuButton != null &&
+            notificationsMenuButton.closest('[invisible], [hidden]') == null);
+
+    if (isSubscribed) {
+      await _popups.clickItem(
+        notificationsMenuButton,
+        (String label) => label.contains('unsubscribe'),
+      );
     } else {
-      _playlistAdd();
+      renderer
+          .queryAll('button')
+          .where(
+            (Element button) =>
+                button.closest('#notification-preference-button') == null,
+          )
+          .firstOrNull
+          ?.click();
     }
   }
 
-  void _playlistAdd() {
-    const String playlistAddQuery = 'ytd-menu-renderer > div > '
-        'ytd-button-renderer > a > yt-icon-button';
-    final Element playlistAddButton =
-        document.querySelectorAll(playlistAddQuery).last;
-    playlistAddButton.click();
+  /// The "Unsubscribe" button of YouTube's "Unsubscribe from ...?" dialog,
+  /// if that dialog is open.
+  Element? get _unsubscribeConfirmation {
+    final Element? dialog = _popups.findInOpenPopups(
+      'yt-confirm-dialog-renderer',
+    );
+    if (dialog == null || !dialog.normalizedText.contains('unsubscribe')) {
+      return null;
+    }
+    return dialog.queryFirstOf(const <String>[
+      '#confirm-button button',
+      '#confirm-button',
+    ]);
   }
 
-  void toggleSubscription() {
-    const String unsubscribeQuery =
-        'paper-button.style-blue-text > yt-formatted-string';
-    final Element ytFormattedStrings = document.querySelector(unsubscribeQuery);
-    const String subscribedQuery =
-        'paper-button.ytd-subscribe-button-renderer > yt-formatted-string';
-    final Element subscribed = document.querySelector(subscribedQuery);
+  // --------------------------------------------------------------------------
+  // Watch Later
 
-    final bool isUnsubscribedForSure =
-        subscribed?.text?.toLowerCase() == 'subscribed' &&
-            ytFormattedStrings?.text?.toLowerCase() == 'unsubscribe';
+  /// Opens the "Save" dialog and checks the "Watch later" playlist.
+  ///
+  /// Depending on the window's width, "Save" is either one of the buttons
+  /// below the video, or inside the "..." menu next to them.
+  Future<void> addToWatchLater() async {
+    final Element? saveButton = _metadata
+        .queryAll('#actions button[aria-label]')
+        .where(
+          (Element button) =>
+              button.isRendered &&
+              (button.getAttribute('aria-label') ?? '')
+                  .toLowerCase()
+                  .startsWith('save'),
+        )
+        .firstOrNull;
 
-    isUnsubscribedForSure
-        ? ytFormattedStrings?.click()
-        : _clickSubscribeButton();
+    if (saveButton != null) {
+      await _popups.clickItem(saveButton, Thumbnails.isWatchLaterItem);
+      return;
+    }
+
+    final Element? moreActionsButton = _metadata
+        .queryAll(
+          '#actions ytd-menu-renderer > yt-button-shape button, '
+          '#actions ytd-menu-renderer > yt-icon-button button',
+        )
+        .where((Element button) => button.isRendered)
+        .firstOrNull;
+    final bool saveDialogOpened = await _popups.clickItem(
+      moreActionsButton,
+      (String label) => label.startsWith('save'),
+    );
+    if (saveDialogOpened) {
+      // The dialog's playlists are fetched from the network after it opens.
+      final Element? watchLater = await waitFor(
+        () => _popups.findItem(Thumbnails.isWatchLaterItem),
+      );
+      watchLater?.click();
+    }
   }
 
-  void _clickSubscribeButton() {
-    const String subscribeQuery = '#subscribe-button.style-scope > '
-        'ytd-subscribe-button-renderer > paper-button';
-    final Element subscribeButton = _document.querySelector(subscribeQuery);
-    subscribeButton?.click();
-  }
+  // --------------------------------------------------------------------------
+  // Others
 
-  void like() {
-    final Element likeButton =
-        _document.querySelectorAll(_likeDislikeButtonsQuery).first;
-    likeButton?.click();
-  }
+  void notificationPopUp() => _document.queryFirstOf(const <String>[
+    'ytd-masthead ytd-notification-topbar-button-renderer button',
+    'ytd-masthead ytd-notification-topbar-button-shape-renderer button',
+    'ytd-notification-topbar-button-renderer button',
+  ])?.click();
 
-  static const String _likeDislikeButtonsQuery = 'ytd-menu-renderer > div > '
-      'ytd-toggle-button-renderer > a > yt-icon-button > button';
-
-  void dislike() {
-    final Element dislikeButton =
-        _document.querySelectorAll(_likeDislikeButtonsQuery).last;
-    dislikeButton?.click();
-  }
-
-  void notiticationPopUp() {
-    const String notificationPopUpButtonQuery =
-        'ytd-notification-topbar-button-renderer > '
-        'div > a > yt-icon-button > button';
-    final Element notificationPopUpButton =
-        _document.querySelectorAll(notificationPopUpButtonQuery)[0];
-    notificationPopUpButton?.click();
-  }
-
-  /// This has not been incorporated via TDD. (Couldn't make it work with
-  /// `focus()` this time.)
+  /// Focuses on the comment box, or blurs it if it's already focused.
+  ///
+  /// YouTube only loads the comments once they're scrolled into view, and only
+  /// creates the actual comment box once its placeholder is clicked.
   void commentBoxFocus() {
-    final List<Element> commentBoxes = _document
-        .querySelectorAll('#simplebox-placeholder, div.yt-formatted-string');
-    final Element commentBox =
-        commentBoxes.length == 1 ? commentBoxes.first : commentBoxes.last;
-    commentBox == document.activeElement
-        ? commentBox?.blur() // currently not working...
-        : commentBox?.focus();
-    commentBox?.scrollIntoView();
-  }
+    final Element page = _watchPage;
 
-  String get channelLink {
-    final AnchorElement channelAnchorElement =
-        _document.querySelector('.ytd-channel-name > a') as AnchorElement;
-    return channelAnchorElement?.href;
-  }
-
-  VideoButtons toggleDescription() {
-    DescriptionState newDescriptionState;
-    switch (_descriptionState) {
-      case DescriptionState.showLess:
-        final Element showMoreButton =
-            _document.querySelector('paper-button#more');
-        showMoreButton?.click();
-        newDescriptionState = DescriptionState.showMore;
-        break;
-      case DescriptionState.showMore:
-        final Element showLessButton =
-            _document.querySelector('paper-button#less');
-        showLessButton?.click();
-        newDescriptionState = DescriptionState.showLess;
-        break;
+    final HTMLElement? commentBox =
+        page.querySelector('ytd-comments [contenteditable="true"]')
+            as HTMLElement?;
+    if (commentBox != null && commentBox.isRendered) {
+      _document.activeElement == commentBox
+          ? commentBox.blur()
+          : commentBox.focus();
+      commentBox.scrollIntoView();
+      return;
     }
-    return VideoButtons(doc: _document, descriptionState: newDescriptionState);
+
+    final Element? placeholder =
+        page.querySelector('#simplebox-placeholder') ??
+        page.querySelector('#placeholder-area');
+    if (placeholder != null) {
+      placeholder.scrollIntoView();
+      placeholder.click();
+    } else {
+      page.querySelector('ytd-comments')?.scrollIntoView();
+    }
+  }
+
+  String? get channelLink =>
+      (_metadata.queryFirstOf(const <String>[
+                'ytd-video-owner-renderer a[href]',
+                '#owner ytd-channel-name a[href]',
+                '.ytd-channel-name > a[href]',
+              ])
+              as HTMLAnchorElement?)
+          ?.href;
+
+  void toggleDescription() {
+    final Element? expander = _metadata.queryFirstOf(const <String>[
+      '#description-inline-expander',
+      'ytd-text-inline-expander',
+    ]);
+    if (expander == null) return;
+
+    expander
+        .querySelector(
+          expander.hasAttribute('is-expanded') ? '#collapse' : '#expand',
+        )
+        ?.click();
   }
 }

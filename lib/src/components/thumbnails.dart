@@ -1,124 +1,166 @@
-import 'dart:html' show AnchorElement, Document, document, Element;
+import 'dart:async' show Future;
 
-import 'package:meta/meta.dart' show immutable, required;
+import 'package:meta/meta.dart' show immutable;
+import 'package:web/web.dart'
+    show
+        Document,
+        Element,
+        HTMLAnchorElement,
+        HTMLElement,
+        ScrollIntoViewOptions,
+        document;
 
 import '../utils/annotations.dart' show VisibleForTesting;
+import '../utils/dom.dart';
+import '../utils/popups.dart' show Popups;
 import 'cycle.dart' show Cycle;
 
 @immutable
 class Thumbnails {
+  /// Marks the currently selected thumbnail, so that it can be found (and
+  /// unmarked) later, even after YouTube has added or removed thumbnails.
+  static const String _selectedAttribute = 'data-youtube-kbd-nav-selected';
+
+  static const String _adsQuery =
+      'ytd-ad-slot-renderer, ytd-in-feed-ad-layout-renderer';
+
+  /// The button that opens a thumbnail's "⋮" menu, from the newest to the
+  /// oldest kind of thumbnail.
+  static const List<String> _menuButtonQueries = <String>[
+    'yt-lockup-metadata-view-model button-view-model button',
+    'ytm-shorts-lockup-view-model button[aria-label]',
+    'ytd-menu-renderer > yt-icon-button button',
+    'ytd-menu-renderer > yt-button-shape button',
+    'ytd-menu-renderer button',
+  ];
+
+  static const String _channelLinksQuery =
+      'a[href^="/@"], '
+      'a[href*="youtube.com/@"], '
+      'a[href^="/channel/"], '
+      'a[href^="/c/"], '
+      'a[href^="/user/"]';
+
   final String _tags;
   final List<Element> _thumbnails;
   final Document _document;
   final Cycle _cycles;
 
   Thumbnails({
-    @required tags,
-    Cycle cycles,
-    @VisibleForTesting.document() Document doc,
-  })  : _tags = tags,
-        _document = doc ?? document,
-        _thumbnails = (doc ?? document).querySelectorAll(tags),
-        _cycles = cycles ?? Cycle();
+    required String tags,
+    Cycle? cycles,
+    @VisibleForTesting.document() Document? doc,
+  }) : this._(tags, _query(tags, doc ?? document), doc ?? document, cycles);
 
-  void addToWatchLater() {
-    const String popupRendererQuery = 'ytd-menu-popup-renderer';
-    final Element popupRenderer = document.querySelector(popupRendererQuery);
-    popupRenderer == document.activeElement
-        ? _clickOnWatchLater()
-        : _clickOnThreeDots();
-  }
+  Thumbnails._(this._tags, this._thumbnails, this._document, Cycle? cycles)
+    : _cycles = cycles ?? const Cycle();
 
-  void _clickOnThreeDots() {
-    const String threeDotsQuery = 'yt-icon.ytd-menu-renderer';
-    final Element threeDotsIconButton =
-        _currentThumbnail?.querySelector(threeDotsQuery);
-    threeDotsIconButton?.click();
-  }
-
-  void _clickOnWatchLater() {
-    const String popUpButtonsQuery = 'ytd-menu-popup-renderer > '
-        'paper-listbox paper-item > yt-formatted-string';
-    final List<Element> popUpButtons =
-        document.body.querySelectorAll(popUpButtonsQuery);
-    if (popUpButtons.isNotEmpty) {
-      popUpButtons?.forEach((Element element) {
-        if (element.text.toLowerCase().contains('save to watch later')) {
-          element.click();
-          document.body.click();
-        }
-      });
-    }
+  /// The thumbnails on the current page, in document order, without:
+  ///
+  /// - the ones on YouTube's hidden pages (see `activePage`);
+  /// - the ones nested inside another match (e.g. the `yt-lockup-view-model`
+  ///   inside a `ytd-rich-item-renderer`);
+  /// - ads; and
+  /// - hidden ones (e.g. a collapsed shelf).
+  static List<Element> _query(String tags, Document doc) {
+    final Element page = doc.activePage;
+    return page
+        .queryAll(tags)
+        .where(
+          (Element thumbnail) =>
+              thumbnail.parentElement?.closest(tags) == null &&
+              thumbnail.closest(_adsQuery) == null &&
+              thumbnail.querySelector(_adsQuery) == null &&
+              thumbnail.closest('[hidden]') == null,
+        )
+        .toList();
   }
 
   Cycle get cycles => _cycles;
 
-  Thumbnails operator +(Cycle cycle) {
-    final Cycle newCycles = _cycles + const Cycle();
-    return _resetThumbnails(newCycles);
-  }
+  Thumbnails operator +(Cycle cycle) => _move((Cycle c) => c + cycle);
 
-  Thumbnails _resetThumbnails(Cycle newCycles) {
-    final Thumbnails newThumbnails = Thumbnails(
-      tags: _tags,
-      cycles: Cycle(total: newCycles.total, max: _thumbnails.length),
-      doc: _document,
+  Thumbnails operator -(Cycle cycle) => _move((Cycle c) => c - cycle);
+
+  /// Thumbnails keep getting loaded (infinite scrolling) or removed, so every
+  /// move queries them again.
+  Thumbnails _move(Cycle Function(Cycle) step) {
+    final List<Element> thumbnails = _query(_tags, _document);
+    final int max = thumbnails.length - 1;
+    final Cycle current = Cycle(
+      total: _cycles.total > max ? max : _cycles.total,
+      max: max,
     );
-    newThumbnails._addBorder();
-    return newThumbnails;
+    final Thumbnails moved = Thumbnails._(
+      _tags,
+      thumbnails,
+      _document,
+      step(current),
+    );
+    moved._highlight();
+    return moved;
   }
 
-  Thumbnails operator -(Cycle cycle) {
-    final Cycle newCycles = _cycles - const Cycle();
-    return _resetThumbnails(newCycles);
+  void _highlight() {
+    resetCurrentThumbnail();
+    final HTMLElement? thumbnail = _currentThumbnail;
+    if (thumbnail == null) return;
+
+    thumbnail.setAttribute(_selectedAttribute, '');
+    thumbnail.style.outline = 'red solid';
+    thumbnail.style.outlineOffset = '-1px';
+    thumbnail.scrollIntoView(_scrollOptions);
   }
 
-  void _addBorder() {
-    _deleteNeighborsStyles();
-    if (_cycles.isValid) {
-      _changeCurrentThumbnailStyle();
-      _currentThumbnail?.scrollIntoView();
+  /// Keeps the thumbnail in the middle of the screen, instead of hidden
+  /// behind YouTube's sticky header.
+  static final ScrollIntoViewOptions _scrollOptions = ScrollIntoViewOptions(
+    block: 'center',
+  );
+
+  HTMLElement? get _currentThumbnail =>
+      _cycles.isValid ? _thumbnails[_cycles.total] as HTMLElement : null;
+
+  /// Removes the highlight from whichever thumbnail has it.
+  void resetCurrentThumbnail() {
+    for (final Element thumbnail in _document.queryAll(
+      '[$_selectedAttribute]',
+    )) {
+      thumbnail.removeAttribute(_selectedAttribute);
+      (thumbnail as HTMLElement).style
+        ..removeProperty('outline')
+        ..removeProperty('outline-offset');
     }
   }
 
-  void _deleteNeighborsStyles() {
-    final List<int> neighborsIndices = [_cycles.total - 1, _cycles.total + 1];
+  String? get thumbnailLink =>
+      (_currentThumbnail?.querySelector('a[href]') as HTMLAnchorElement?)?.href;
 
-    neighborsIndices.forEach((int neighborIndex) {
-      if (_neighborIndexValidRange(neighborIndex))
-        _thumbnails[neighborIndex].removeAttribute('style');
-    });
+  /// YouTube doesn't show the channel on every kind of thumbnail (e.g. not on
+  /// the ones on a video page's sidebar), in which case this is `null`.
+  String? get channelLink =>
+      (_currentThumbnail?.querySelector(_channelLinksQuery)
+              as HTMLAnchorElement?)
+          ?.href;
+
+  /// Opens the thumbnail's "⋮" menu and clicks on "Save to Watch later".
+  Future<void> addToWatchLater() async {
+    final HTMLElement? thumbnail = _currentThumbnail;
+    if (thumbnail == null) return;
+
+    final List<Element> menuButtons = <Element>[
+      for (final String query in _menuButtonQueries)
+        ...thumbnail.queryAll(query),
+    ];
+    final Element? menuButton =
+        menuButtons.where((Element button) => button.isRendered).firstOrNull ??
+        menuButtons.firstOrNull;
+
+    await Popups(doc: _document).clickItem(menuButton, isWatchLaterItem);
   }
 
-  bool _neighborIndexValidRange(int neighborIndex) =>
-      neighborIndex >= 0 && neighborIndex < _cycles.max;
-
-  void _changeCurrentThumbnailStyle() {
-    _currentThumbnail.style.outline = 'red solid';
-    _currentThumbnail.style.outlineOffset = '-1px';
-  }
-
-  Element get _currentThumbnail =>
-      _cycles.isValid ? _thumbnails[_cycles.total] : null;
-
-  void resetCurrentThumbnail() => _currentThumbnail?.removeAttribute('style');
-
-  String get thumbnailLink => _cycles.isValid
-      ? (_currentThumbnail?.querySelector('a') as AnchorElement)?.href
-      : null;
-
-  String get channelLink {
-    if (_cycles.isValid) {
-      final String thumbnailTagName = _currentThumbnail.tagName.toLowerCase();
-      final AnchorElement channelLinkElement =
-          thumbnailTagName.contains(RegExp('video|rich'))
-              ? _currentThumbnail?.querySelectorAll('a')?.last
-              : thumbnailTagName.contains('playlist')
-                  ? _currentThumbnail?.querySelectorAll('a')[2]
-                  : null;
-      return channelLinkElement?.href;
-    } else {
-      return null;
-    }
-  }
+  /// "Save to Watch later", but not "Remove from Watch later" (on the Watch
+  /// Later playlist itself).
+  static bool isWatchLaterItem(String label) =>
+      label.contains('watch later') && !label.contains('remove');
 }
