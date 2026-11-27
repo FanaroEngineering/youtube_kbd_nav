@@ -7,6 +7,9 @@
     - Like, dislike, subscribe, description, comment box, "Play all" and notification buttons all have new selectors.
     - <kbd>Ctrl</kbd> + <kbd>y</kbd> now adds to Watch Later with a single press, for thumbnails and on video pages, through YouTube's new menus.
     - Unsubscribing goes through YouTube's new notifications menu; press <kbd>e</kbd> again to confirm.
+- On video pages, the player now keeps the focus, so that YouTube's player shortcuts (e.g. <kbd>Space</kbd> or the arrows) always act on the video: clicks still work, but the focus then goes back to the player. Only <kbd>\\</kbd> takes the focus away (and gives it back).
+    - Text fields, the player's own controls, open menus and dialogs, and the live chat keep the focus while you use them.
+    - Going fullscreen no longer takes the focus away from the player.
 - Fixed a few bugs:
     - The URL was read before YouTube's navigations finished, so thumbnails were often looked up with the previous page's selectors.
     - Channels with "watch" in their name were treated as video pages.
