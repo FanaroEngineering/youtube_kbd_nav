@@ -28,16 +28,39 @@ class "youtube_kbd_nav::src::components::player.dart::Player" {
   -HTMLElement? _playerDiv
   -HTMLVideoElement? _video
   -bool _pipSupported
+  +bool exists
+  +bool hasFocus
+  -bool _contains()
   +Future<void> togglePip()
+  +void focus()
+  +void blur()
   +void togglePlayerFocus()
   +void decorateUnfocusedPlayer()
   +void decorateFocusedPlayer()
   +void decoratePlayer()
   +void listenForOtherPlayerFocusEvents()
-  +void listenForFullscreenChanges()
 }
 
 "youtube_kbd_nav::src::components::player.dart::Player" o-- "web::Document"
+
+class "youtube_kbd_nav::src::components::player_focus_lock.dart::PlayerFocusLock" {
+  {static} -String _popupsQuery
+  {static} -Duration _afterClickDelay
+  -Player _player
+  -Document _document
+  -bool Function() _isActive
+  +bool isLocked
+  -bool _focusShouldBeLeftAlone
+  +void listen()
+  +void lock()
+  +void unlock()
+  +void lockAndRefocus()
+  -void _refocusSoon()
+  +void refocus()
+}
+
+"youtube_kbd_nav::src::components::player_focus_lock.dart::PlayerFocusLock" o-- "youtube_kbd_nav::src::components::player.dart::Player"
+"youtube_kbd_nav::src::components::player_focus_lock.dart::PlayerFocusLock" o-- "web::Document"
 
 class "youtube_kbd_nav::src::components::playlist.dart::Playlist" {
   -Document _document
@@ -116,6 +139,7 @@ class "youtube_kbd_nav::src::kbd.dart::Kbd" {
   -Thumbnails _thumbnails
   -VideoButtons _videoButtons
   -Player _player
+  -PlayerFocusLock _focusLock
   -Playlist _playlist
   -Logo _logo
   -bool _onSwitch
@@ -152,6 +176,7 @@ class "youtube_kbd_nav::src::kbd.dart::Kbd" {
 "youtube_kbd_nav::src::kbd.dart::Kbd" o-- "youtube_kbd_nav::src::components::thumbnails.dart::Thumbnails"
 "youtube_kbd_nav::src::kbd.dart::Kbd" o-- "youtube_kbd_nav::src::components::video_buttons.dart::VideoButtons"
 "youtube_kbd_nav::src::kbd.dart::Kbd" o-- "youtube_kbd_nav::src::components::player.dart::Player"
+"youtube_kbd_nav::src::kbd.dart::Kbd" o-- "youtube_kbd_nav::src::components::player_focus_lock.dart::PlayerFocusLock"
 "youtube_kbd_nav::src::kbd.dart::Kbd" o-- "youtube_kbd_nav::src::components::playlist.dart::Playlist"
 "youtube_kbd_nav::src::kbd.dart::Kbd" o-- "youtube_kbd_nav::src::components::logo.dart::Logo"
 
