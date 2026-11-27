@@ -1,2 +1,6 @@
 platforms:
   - chrome
+
+# The test files share the browser's focus (they run as iframes in the same
+# tab), and some tests check where the focus is, so they must run one at a time.
+concurrency: 1

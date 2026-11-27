@@ -23,6 +23,14 @@ extension ElementQueries on Element {
   /// `display: none` itself or inside something that is.
   bool get isRendered => getClientRects().length > 0;
 
+  /// Whether the user can type into the element, e.g. the search box or a
+  /// comment box.
+  bool get isTextField {
+    const List<String> fieldTags = <String>['INPUT', 'TEXTAREA', 'SELECT'];
+    return fieldTags.contains(tagName.toUpperCase()) ||
+        closest('[contenteditable]:not([contenteditable="false"])') != null;
+  }
+
   /// The element's text with collapsed whitespace, in lower case.
   String get normalizedText =>
       (textContent ?? '').trim().replaceAll(RegExp(r'\s+'), ' ').toLowerCase();

@@ -1,5 +1,7 @@
+import 'dart:js_interop' show NumToJSExtension;
+
 import 'package:test/test.dart' show expect, group, setUp, test;
-import 'package:web/web.dart' show HTMLElement, document;
+import 'package:web/web.dart' show HTMLElement, document, window;
 import 'package:youtube_kbd_nav/youtube_kbd_nav.dart' show Player;
 
 import 'utils.dart';
@@ -54,6 +56,31 @@ void main() {
   });
 
   group('Player Focus |', () {
+    test('Focus inside the player (e.g. its settings) counts as its own', () {
+      player.listenForOtherPlayerFocusEvents();
+
+      (find('#settings') as HTMLElement).focus();
+
+      expect(player.hasFocus, true);
+      expect(playerDiv.style.borderBottom, '0.5px solid rgb(255, 140, 0)');
+
+      player.blur();
+
+      expect(player.hasFocus, false);
+      expect(playerDiv.style.borderBottom, '0.5px solid rgb(72, 61, 139)');
+    });
+
+    test('Focusing without scrolling to the player', () {
+      final HTMLElement spacer = mount('<div style="height: 5000px"></div>');
+      window.scrollTo(0.toJS, spacer.offsetTop + 4000);
+      final double scrolledTo = window.scrollY;
+
+      player.focus(scroll: false);
+
+      expect(player.hasFocus, true);
+      expect(window.scrollY, scrolledTo);
+    });
+
     test('Toggles the focus on the player', () {
       player.togglePlayerFocus();
       expect(document.activeElement, playerDiv);
@@ -76,5 +103,6 @@ void main() {
 const String videoPlayerHtml = '''
   <div id="movie_player" tabindex="-1">
     <video></video>
+    <button id="settings">⚙</button>
   </div>
 ''';

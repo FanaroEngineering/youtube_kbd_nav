@@ -2,21 +2,26 @@ import 'dart:async' show Future, Timer;
 import 'dart:js_interop'
     show FunctionToJSExportedDartFunction, JSPromiseToFuture;
 
-import 'package:web/web.dart'
-    show Element, Event, KeyboardEvent, document, window;
+import 'package:web/web.dart' show Event, KeyboardEvent, document, window;
 
 import 'components/cycle.dart' show Cycle;
 import 'components/logo.dart' show Logo;
 import 'components/player.dart' show Player;
+import 'components/player_focus_lock.dart' show PlayerFocusLock;
 import 'components/playlist.dart' show Playlist;
 import 'components/thumbnails.dart' show Thumbnails;
 import 'components/url_handler.dart' show UrlHandler;
 import 'components/video_buttons.dart' show VideoButtons;
+import 'utils/dom.dart';
 
 class Kbd {
   Thumbnails _thumbnails = Thumbnails(tags: UrlHandler.tags(_url));
   final VideoButtons _videoButtons = VideoButtons();
   final Player _player = Player();
+  late final PlayerFocusLock _focusLock = PlayerFocusLock(
+    player: _player,
+    isActive: () => _onSwitch && _isVideo,
+  );
   final Playlist _playlist = Playlist();
   final Logo _logo = const Logo();
   bool _onSwitch = true;
@@ -52,7 +57,7 @@ class Kbd {
       'keydown',
       ((KeyboardEvent event) => _handleKeyboardEvent(event)).toJS,
     );
-    _player.listenForFullscreenChanges();
+    _focusLock.listen();
   }
 
   void _toggleExtension() {
@@ -75,8 +80,11 @@ class Kbd {
   void _completeReset() {
     _resetThumbnails();
     if (_isVideo) {
-      _player.decoratePlayer();
       _player.listenForOtherPlayerFocusEvents();
+      // A new video gets the focus, even if it had been released on the
+      // previous one.
+      _focusLock.lockAndRefocus();
+      _player.decoratePlayer();
     }
   }
 
@@ -87,15 +95,7 @@ class Kbd {
 
   /// Whether the user is typing somewhere, e.g. the search box or the comment
   /// box, in which case we shouldn't hijack the keys.
-  bool get _isTyping {
-    final Element? active = document.activeElement;
-    if (active == null) return false;
-
-    const List<String> inputTags = <String>['INPUT', 'TEXTAREA', 'SELECT'];
-    return inputTags.contains(active.tagName.toUpperCase()) ||
-        active.closest('[contenteditable]:not([contenteditable="false"])') !=
-            null;
-  }
+  bool get _isTyping => document.activeElement?.isTextField ?? false;
 
   Future<void> _keySwitch(KeyboardEvent event) async {
     switch (event.key) {
@@ -218,7 +218,17 @@ class Kbd {
     if (_isVideo && event.ctrlKey) _videoButtons.toggleDescription();
   }
 
-  void _togglePlayerFocus() => _player.togglePlayerFocus();
+  /// The only way of taking the focus away from the player (see
+  /// [PlayerFocusLock]), and of giving it back.
+  void _togglePlayerFocus() {
+    if (_player.hasFocus) {
+      _focusLock.unlock();
+      _player.blur();
+    } else {
+      _focusLock.lock();
+      _player.focus();
+    }
+  }
 
   /// Goes to the Watch Later playlist, or, if already there, plays it.
   void _watchLater(KeyboardEvent event) => UrlHandler.isWatchLater(_url)
