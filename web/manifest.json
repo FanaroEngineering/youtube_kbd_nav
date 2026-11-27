@@ -1,5 +1,5 @@
 {
-  "manifest_version": 2,
+  "manifest_version": 3,
   "name": "YouTube Kbd Nav",
   "author": "Philippe Fanaro",
   "version": "1.0.2",
@@ -14,7 +14,8 @@
       ],
       "js": [
         "content.dart.js"
-      ]
+      ],
+      "run_at": "document_idle"
     }
   ],
   "permissions": [
