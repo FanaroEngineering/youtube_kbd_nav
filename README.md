@@ -1,5 +1,7 @@
+# YouTube Keyboard Navigation Browser Extension
+
 <p align="center">
-  <img src="assets/favicon.svg" height="250px">
+  <img src="assets/favicon.svg" height="250px" alt="icon">
 </p>
 
 <p align="center">
@@ -11,8 +13,6 @@
 </p>
 
 ---
-
-# YouTube Keyboard Navigation Browser Extension
 
 <p align="center">
   <img src="assets/demo.gif" alt="Demo GIF" />
@@ -102,7 +102,6 @@ An extension to make navigating possible with only the keyboard.
 
 Do you have any complaints? Or suggestions for improvements? Then [create an issue for this project][issue_page]. Don't forget that YouTube, like Twitter, Reddit and others, already offers some shortcuts. Just press <kbd>Shift</kbd> + <kbd>?</kbd> on YouTube to check out all of the native shortcuts.
 
-
 [issue_page]: https://github.com/FanaroEngineering/youtube_kbd_nav/issues
 [web_search_navigator]: https://github.com/infokiller/web-search-navigator
 
@@ -111,7 +110,6 @@ Do you have any complaints? Or suggestions for improvements? Then [create an iss
 The extension is available on the Chrome, Firefox and Edge extension stores (see below).
 
 You can also directly download this extension's files from the [Releases][release_link] page.
-
 
 [release_link]: https://github.com/FanaroEngineering/youtube_kbd_nav/releases
 
@@ -127,7 +125,6 @@ Choose one of the links below:
 | [Firefox][firefox]      |
 | [Edge][edge]            |
 
-
 [chrome]: https://chrome.google.com/webstore/detail/youtubekbdnav/lfhpmfgaahemloddkjioinadcoighoih?hl=en&authuser=0
 [edge]: https://microsoftedge.microsoft.com/addons/detail/youtube-kbd-nav/kagdmnehbppginlkcdeiimdkglafgcji
 [firefox]: https://addons.mozilla.org/en-US/firefox/addon/youtube-kbd-nav/
@@ -139,7 +136,6 @@ Choose one of the links below:
 1. Activate <kbd>Developer mode</kbd> on the upper-right corner.
 1. Click on <kbd>Load unpacked</kbd> and choose the folder where you unzipped the extension.
 
-
 [chrome_extensions]: chrome://extensions/
 
 #### 1.2.3. Firefox
@@ -147,7 +143,6 @@ Choose one of the links below:
 1. Go to [about:debugging][about_debugging]
 1. Click on <kbd>This Firefox</kbd>.
 1. Click on <kbd>Load Temporary Add-on...</kbd> and load the zip file directly.
-
 
 [about_debugging]: about:debugging
 
@@ -157,7 +152,6 @@ Choose one of the links below:
 1. Go to [edge://extensions][edge_extensions]
 1. Activate <kbd>Developer mode</kbd> on the lower-left corner.
 1. Click on <kbd>Load unpacked</kbd> and choose the folder where you unzipped the extension.
-
 
 [edge_extensions]: edge://extensions/
 
@@ -178,7 +172,7 @@ If, due to a mistake, the table below isn't working as expected, go to the [`lib
 | <kbd>Ctrl</kbd> + <kbd>q</kbd>     | New Tab to YouTube Home                                 |
 | <kbd>h</kbd>                       | YouTube History                                         |
 | <kbd>Ctrl</kbd> + <kbd>h</kbd>     | New Tab to YouTube History                              |
-| <kbd>e</kbd>                       | Toggle subscription to the channel<sup>1 \| 9</sup>    |
+| <kbd>e</kbd>                       | Toggle subscription to the channel<sup>1 \| 9</sup>     |
 | <kbd>v</kbd>                       | Like the video<sup>1</sup>                              |
 | <kbd>n</kbd>                       | Dislike the video<sup>1</sup>                           |
 | <kbd>b</kbd>                       | Copies the shortened URL of the video<sup>2</sup>       |
@@ -190,17 +184,16 @@ If, due to a mistake, the table below isn't working as expected, go to the [`lib
 | <kbd>Ctrl</kbd> + <kbd>;</kbd>     | Go to the channel's page on a new tab<sup>4</sup>       |
 | <kbd>=</kbd>                       | Go to the video's channel<sup>2</sup>                   |
 | <kbd>Ctrl</kbd> + <kbd>=</kbd>     | Go to the video's channel on a new tab<sup>2</sup>      |
-| <kbd>\\</kbd>                      | Toggle the video player's focus<sup>5</sup>             |
+| <kbd>\\</kbd>                      | Release or restore the player's focus<sup>5</sup>       |
 | <kbd>w</kbd>                       | Toggle Picture-in-Picture (PIP) mode<sup>10</sup>       |
 | <kbd>.</kbd>                       | Go to the Watch Later playlist<sup>8</sup>              |
 | <kbd>Ctrl</kbd> + <kbd>.</kbd>     | Go to the Watch Later playlist in a new tab<sup>8</sup> |
-
 
 <sub>1: Only works when signed-in and on a video page.</sub> \
 <sub>2: Only works when on a video page.</sub> \
 <sub>3: The comment section needs to be loaded for this to work.</sub> \
 <sub>4: Since YouTube doesn't expose the channel's link when you're on a video page, this shortcut won't work on video pages.</sub> \
-<sub>5: Changes the decoration of the video player.</sub> \
+<sub>5: On video pages, the player keeps the focus, so that YouTube's player shortcuts (e.g. <kbd>Space</kbd> or the arrows) always act on the video: whatever you click still works, but the focus then goes back to the player. Only <kbd>\\</kbd> takes the focus away from the player, until you press it again (or open another video). Text fields (e.g. the search or comment boxes), the player's own controls, open menus and dialogs, and the live chat keep the focus while you use them. The decoration at the bottom of the player shows whether it has the focus.</sub> \
 <sub>6: Adds the selected thumbnail or, if no thumbnail is selected and you're on a video page, the video itself.</sub> \
 <sub>7: The extension logo appears right next to YouTube's when the extension is enabled.</sub> \
 <sub>8: Once in the Watch Later playlist page, press <kbd>.</kbd> again to play the videos.</sub> \
@@ -208,7 +201,6 @@ If, due to a mistake, the table below isn't working as expected, go to the [`lib
 <sub>10: Not available on Firefox, which doesn't implement the Picture-in-Picture API &mdash; use Firefox's own Picture-in-Picture button instead.</sub>
 
 Some of these shortcuts (subscribing, and adding to Watch Later) rely on YouTube's labels being in English, since nothing else tells those menu items apart.
-
 
 [kbd_dart]: lib/src/kbd.dart
 
@@ -265,8 +257,7 @@ Some of these shortcuts (subscribing, and adding to Watch Later) rely on YouTube
 ### 2.1. Future Improvements (Development)
 
 - [ ] Add driver tests to the `Kbd` class.
-    - The [webdriver package][webdriver] will probably be necessary.
-
+  - The [webdriver package][webdriver] will probably be necessary.
 
 [webdriver]: https://pub.dev/packages/webdriver
 
@@ -279,26 +270,29 @@ Originally, I was using the [webdev][webdev_docs] with the discontinued [webext]
 Basically, [a JS browser extension consists of very few specific JS files][mdn_ext_docs], so, when using Dart, the only things you will end up needing to do are:
 
 1. Use `dart compile js` to convert Dart to JS.
-    - For example:
-        ```sh
-        dart compile js --csp -O4 --no-source-maps -o build/content.dart.js web/content.dart
-        ```
-        - The `-O{0|1|2|3|4}` argument refers to the optimizations the compiler is allowed to do. The higher the more aggressive &mdash; which might cause problems. Refer to the [`dart compile js` docs][dart2js_docs] for more info.
-        - The `--csp` option: *disables dynamic generation of code in the generated output. This is necessary to satisfy CSP restrictions*. Check out the [`dart compile js` docs][dart2js_docs] for more info.
+   - For example:
+
+     ```sh
+     dart compile js --csp -O4 --no-source-maps -o build/content.dart.js web/content.dart
+     ```
+
+     - The `-O{0|1|2|3|4}` argument refers to the optimizations the compiler is allowed to do. The higher the more aggressive &mdash; which might cause problems. Refer to the [`dart compile js` docs][dart2js_docs] for more info.
+     - The `--csp` option: _disables dynamic generation of code in the generated output. This is necessary to satisfy CSP restrictions_. Check out the [`dart compile js` docs][dart2js_docs] for more info.
+
 1. Copy `web/manifest.json` (a [Manifest V3][manifest_v3] one &mdash; Chrome and Edge no longer support Manifest V2) and the icon next to it.
 1. Pack it into a zip file, with `manifest.json` at its root.
-    - For example, in Powershell:
-        ```ps1
-        $compress = @{
-            Path = "build/*"
-            CompressionLevel = "Fastest"
-            DestinationPath = "build/build.zip"
-        }
-        Compress-Archive @compress
-        ```
+   - For example, in Powershell:
+
+     ```ps1
+     $compress = @{
+         Path = "build/*"
+         CompressionLevel = "Fastest"
+         DestinationPath = "build/build.zip"
+     }
+     Compress-Archive @compress
+     ```
 
 The scripts that do all of that are in the [`tool`][tool_folder] folder &mdash; `tool/build.sh` or `tool/build.ps1` &mdash; and output both the `build` folder (which you can load unpacked into the browser) and `build/build.zip`.
-
 
 [dart2js_docs]: https://dart.dev/tools/dart-compile#js
 [manifest_v3]: https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3
@@ -325,7 +319,6 @@ YouTube changes its HTML every now and then, which is what usually breaks this e
 - Most thumbnails are `yt-lockup-view-model`s nowadays, and YouTube's class names are generated (e.g. `ytLockupViewModelContentImage`), so prefer tag names, ids and `href`s over classes.
 - Menus and dialogs are only rendered (in `ytd-popup-container`) after the button that opens them is clicked.
 
-
 [components_folder]: lib/src/components
 
 ### 2.5. Visualizing the Extension's Design with UML
@@ -343,7 +336,6 @@ Then generate the UML diagram with:
 ```sh
 dart pub global run dcdg -o docs/uml.puml
 ```
-
 
 [dcdg_on_pub]: https://pub.dev/packages/dcdg/install
 [graphviz_download]: https://graphviz.gitlab.io/download/
