@@ -1,3 +1,12 @@
+## 1.2.0
+
+- The shortcuts can now be customized, or turned off, in the extension's options page.
+    - They're synced across your devices, and open YouTube tabs pick up the changes right away.
+    - Shortcuts that open a page still open it in a new tab when pressed with <kbd>Ctrl</kbd> (<kbd>&#8984;</kbd> on Macs).
+    - This needs the `storage` permission, which browsers don't warn about.
+- Shortcuts now only work with their exact modifiers: e.g. <kbd>&#8984;</kbd> + <kbd>v</kbd> (pasting) no longer likes the video, and <kbd>Ctrl</kbd> + <kbd>z</kbd> no longer selects a thumbnail.
+- Subscribing is now <kbd>u</kbd> by default, instead of <kbd>e</kbd>, which other extensions use too (e.g. Video Speed Controller). <kbd>e</kbd> can be set back in the options.
+
 ## 1.1.0
 
 - Migrated to *Manifest V3*, since Chrome and Edge no longer support Manifest V2.
