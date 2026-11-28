@@ -1,11 +1,12 @@
 import 'dart:async' show Future;
 
-import 'package:test/test.dart' show expect, isNotNull, isNull, test;
+import 'package:test/test.dart' show endsWith, expect, isNotNull, isNull, test;
 import 'package:web/web.dart'
     show
         Element,
         EventTarget,
         HTMLElement,
+        HTMLImageElement,
         HTMLInputElement,
         KeyboardEvent,
         KeyboardEventInit,
@@ -40,6 +41,7 @@ void main() {
     // The logo is inserted next to YouTube's once the top bar exists.
     await Future<void>.delayed(const Duration(milliseconds: 300));
     expect(logo(), isNotNull);
+    expect((logo()! as HTMLImageElement).src, endsWith('/favicon.svg'));
 
     press('z');
     press('z');

@@ -16,11 +16,11 @@ dart compile js --csp -O4 --no-source-maps -o build/options.dart.js web/options.
 If ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 Copy-Item -Force -Path "web/manifest.json", "web/options.html" -Destination $path
-Copy-Item -Force -Path "assets/favicon.png" -Destination $path
+Copy-Item -Force -Path "assets/favicon.png", "assets/favicon.svg" -Destination $path
 
 # The stores expect `manifest.json` at the root of the zip.
 $compress = @{
-  Path             = "build/manifest.json", "build/content.dart.js", "build/options.html", "build/options.dart.js", "build/favicon.png"
+  Path             = "build/manifest.json", "build/content.dart.js", "build/options.html", "build/options.dart.js", "build/favicon.png", "build/favicon.svg"
   CompressionLevel = "Fastest"
   DestinationPath  = "build/build.zip"
 }
