@@ -287,7 +287,8 @@ Basically, [a JS browser extension consists of very few specific JS files][mdn_e
      - The `-O{0|1|2|3|4}` argument refers to the optimizations the compiler is allowed to do. The higher the more aggressive &mdash; which might cause problems. Refer to the [`dart compile js` docs][dart2js_docs] for more info.
      - The `--csp` option: _disables dynamic generation of code in the generated output. This is necessary to satisfy CSP restrictions_. Check out the [`dart compile js` docs][dart2js_docs] for more info.
 
-1. Copy `web/manifest.json` (a [Manifest V3][manifest_v3] one &mdash; Chrome and Edge no longer support Manifest V2) and the icon next to it.
+1. Copy `web/manifest.json` (a [Manifest V3][manifest_v3] one &mdash; Chrome and Edge no longer support Manifest V2), `web/options.html` and the icons in `assets` (`favicon.svg` and its PNGs) next to it.
+   - The PNGs are the extension's icons in the browser and in the stores, since Chrome doesn't take SVG icons. If you change `favicon.svg`, render them again with `tool/icons.sh`.
 1. Pack it into a zip file, with `manifest.json` at its root.
    - For example, in Powershell:
 
