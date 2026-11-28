@@ -15,7 +15,8 @@ class "youtube_kbd_nav::src::components::cycle.dart::Cycle" {
 
 class "youtube_kbd_nav::src::components::logo.dart::Logo" {
   {static} -String _id
-  {static} -List<(String, String)> _paths
+  {static} -String _file
+  {static} -String _url
   {static} -Element? _youtubeLogoDiv
   {static} +bool canBeInserted
   -void _insert()
