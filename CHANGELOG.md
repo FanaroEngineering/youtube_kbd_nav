@@ -6,6 +6,9 @@
     - This needs the `storage` permission, which browsers don't warn about.
 - Shortcuts now only work with their exact modifiers: e.g. <kbd>&#8984;</kbd> + <kbd>v</kbd> (pasting) no longer likes the video, and <kbd>Ctrl</kbd> + <kbd>z</kbd> no longer selects a thumbnail.
 - Subscribing is now <kbd>u</kbd> by default, instead of <kbd>e</kbd>, which other extensions use too (e.g. Video Speed Controller). <kbd>e</kbd> can be set back in the options.
+- New logo, for the extension's icon and next to YouTube's logo.
+    - The toolbar's icon now fills its button, instead of looking tiny next to the other extensions'.
+    - Next to YouTube's logo, it no longer overlaps YouTube's country code (e.g. BR).
 
 ## 1.1.0
 
