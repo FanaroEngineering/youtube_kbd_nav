@@ -157,11 +157,18 @@ Choose one of the links below:
 
 ### 1.3. Available Shortcuts
 
-If you're a Mac user, replace <kbd>Ctrl</kbd> by <kbd>&#8984;</kbd> &mdash; i.e. <kbd>command</kbd>.
+These are the default shortcuts, and you can change any of them, or turn them off, in the extension's options:
 
-If, due to a mistake, the table below isn't working as expected, go to the [`lib/src/kbd.dart`][kbd_dart] file and examine the `switch` statement to truly get a hold of what's going on.
+- **Chrome** or **Edge**: in the extensions menu (the puzzle piece next to the address bar), click the <kbd>&vellip;</kbd> next to YouTube Kbd Nav, then **Options**.
+- **Firefox**: in `about:addons`, click the <kbd>&middot;&middot;&middot;</kbd> next to YouTube Kbd Nav, then **Options**.
 
-| Shortcut                           | Action                                                  |
+Your shortcuts are synced across your devices, and open YouTube tabs pick up the changes right away.
+
+Shortcuts that open a page open it in a new tab when pressed with <kbd>Ctrl</kbd> as well &mdash; or <kbd>&#8984;</kbd> (<kbd>command</kbd>) on Macs &mdash; whatever keys you choose for them.
+
+If, due to a mistake, the table below isn't working as expected, go to the [`lib/src/shortcuts/command.dart`][command_dart] file, which has the default shortcuts, and to the [`lib/src/kbd.dart`][kbd_dart] file, which runs them.
+
+| Default Shortcut                   | Action                                                  |
 | ---------------------------------- | ------------------------------------------------------- |
 | <kbd>Ctrl</kbd> + <kbd>/</kbd>     | Toggle the whole extension<sup>7</sup>                  |
 | <kbd>z</kbd>                       | Cycle forwards on the thumbnails                        |
@@ -202,6 +209,7 @@ If, due to a mistake, the table below isn't working as expected, go to the [`lib
 
 Some of these shortcuts (subscribing, and adding to Watch Later) rely on YouTube's labels being in English, since nothing else tells those menu items apart.
 
+[command_dart]: lib/src/shortcuts/command.dart
 [kbd_dart]: lib/src/kbd.dart
 
 ### 1.4. Natively Available Shortcuts on YouTube
