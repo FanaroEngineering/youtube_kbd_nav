@@ -86,7 +86,7 @@ enum Command {
     'subscribe',
     'Subscribe to the channel (or unsubscribe)',
     CommandGroup.videoPage,
-    Shortcut('e'),
+    Shortcut('u'),
   ),
   like('like', 'Like the video', CommandGroup.videoPage, Shortcut('v')),
   dislike(

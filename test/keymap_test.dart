@@ -16,7 +16,7 @@ void main() {
       (keymap ?? defaults).match(pressed, isMac: isMac)?.command;
 
   group('Defaults |', () {
-    test('Same shortcuts as before they could be customized', () {
+    test('Same shortcuts as before they could be customized, but u', () {
       final Map<Shortcut, Command> previous = <Shortcut, Command>{
         const Shortcut('/', ctrl: true): Command.toggleExtension,
         const Shortcut('z'): Command.nextThumbnail,
@@ -25,7 +25,8 @@ void main() {
         const Shortcut('q'): Command.home,
         const Shortcut('h'): Command.history,
         const Shortcut('.'): Command.watchLater,
-        const Shortcut('e'): Command.subscribe,
+        // Was e, which other extensions use too (e.g. Video Speed Controller).
+        const Shortcut('u'): Command.subscribe,
         const Shortcut('v'): Command.like,
         const Shortcut('n'): Command.dislike,
         const Shortcut('y'): Command.notifications,

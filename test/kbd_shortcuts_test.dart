@@ -47,10 +47,10 @@ void main() {
     storage.changeTo(
       Keymap.defaults().withShortcut(
         Command.nextThumbnail,
-        const Shortcut('u'),
+        const Shortcut('p'),
       ),
     );
-    press('u');
+    press('p');
     expect(highlightedLinks(), <String>['/watch?v=second']);
     press('x');
     expect(highlightedLinks(), <String>['/watch?v=first'], reason: 'x is back');
