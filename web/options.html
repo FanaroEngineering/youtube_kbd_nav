@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>YouTube Kbd Nav Shortcuts</title>
+    <link rel="icon" href="favicon.png">
+    <style>
+      :root {
+        color-scheme: light dark;
+        --background: #ffffff;
+        --text: #0f0f0f;
+        --muted: #606060;
+        --line: #e5e5e5;
+        --key: #f2f2f2;
+        --key-border: #cccccc;
+        --accent: #cc0000;
+        --error: #b00020;
+        --success: #1b7f3b;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --background: #0f0f0f;
+          --text: #f1f1f1;
+          --muted: #aaaaaa;
+          --line: #303030;
+          --key: #272727;
+          --key-border: #4d4d4d;
+          --accent: #ff4e45;
+          --error: #ff8a80;
+          --success: #81c995;
+        }
+      }
+
+      body {
+        margin: 0;
+        background: var(--background);
+        color: var(--text);
+        font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      }
+
+      main {
+        max-width: 720px;
+        margin: 0 auto;
+        padding: 32px 16px 48px;
+      }
+
+      h1 {
+        margin: 0 0 4px;
+        font-size: 24px;
+      }
+
+      h2 {
+        margin: 32px 0 8px;
+        font-size: 13px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+
+      .hint {
+        margin: 0;
+        color: var(--muted);
+      }
+
+      /* Fixed, so that the columns line up across the sections' tables. */
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        table-layout: fixed;
+      }
+
+      tr + tr th,
+      tr + tr td {
+        border-top: 1px solid var(--line);
+      }
+
+      th,
+      td {
+        padding: 8px 0;
+        vertical-align: middle;
+      }
+
+      th {
+        font-weight: normal;
+        text-align: left;
+        padding-right: 16px;
+      }
+
+      td {
+        white-space: nowrap;
+      }
+
+      td.keys {
+        width: 168px;
+      }
+
+      td.actions {
+        width: 136px;
+        text-align: right;
+        padding-left: 12px;
+      }
+
+      button {
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+
+      button:disabled {
+        cursor: default;
+        opacity: 0.5;
+      }
+
+      button:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .shortcut {
+        width: 100%;
+        padding: 4px 12px;
+        border: 1px solid var(--key-border);
+        border-bottom-width: 3px;
+        border-radius: 6px;
+        background: var(--key);
+        font-size: 14px;
+        font-weight: 500;
+      }
+
+      .shortcut.off {
+        color: var(--muted);
+        font-style: italic;
+      }
+
+      .shortcut.recording {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      .reset,
+      .turn-off {
+        padding: 4px 8px;
+        border: none;
+        border-radius: 6px;
+        background: none;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      #reset-all {
+        padding: 6px 12px;
+        border: 1px solid var(--key-border);
+        border-radius: 6px;
+        background: none;
+        font-size: 13px;
+      }
+
+      .reset:hover,
+      .turn-off:hover,
+      #reset-all:not(:disabled):hover {
+        background: var(--key);
+        color: var(--text);
+      }
+
+      .footer {
+        margin-top: 32px;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+      }
+
+      #status {
+        min-height: 1.5em;
+        margin: 12px 0 0;
+        color: var(--muted);
+      }
+
+      #status.success {
+        color: var(--success);
+      }
+
+      #status.error {
+        color: var(--error);
+      }
+
+      @media (max-width: 520px) {
+        tr {
+          display: grid;
+          grid-template-columns: 1fr auto;
+          padding: 8px 0;
+        }
+
+        tr + tr {
+          border-top: 1px solid var(--line);
+        }
+
+        tr + tr th,
+        tr + tr td {
+          border-top: none;
+        }
+
+        th {
+          grid-column: 1 / -1;
+          padding: 0 0 4px;
+        }
+
+        td.keys,
+        td.actions {
+          width: auto;
+        }
+
+        th,
+        td {
+          padding-top: 0;
+          padding-bottom: 0;
+        }
+      }
+    </style>
+    <script defer src="options.dart.js"></script>
+  </head>
+  <body>
+    <main id="options"></main>
+  </body>
+</html>

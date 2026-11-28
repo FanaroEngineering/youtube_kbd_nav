@@ -3,7 +3,16 @@ import 'dart:js_interop'
     show FunctionToJSExportedDartFunction, StringToJSString;
 
 import 'package:test/test.dart' show addTearDown;
-import 'package:web/web.dart' show Element, Event, HTMLElement, document;
+import 'package:web/web.dart'
+    show
+        Element,
+        Event,
+        HTMLElement,
+        KeyboardEvent,
+        KeyboardEventInit,
+        document;
+import 'package:youtube_kbd_nav/youtube_kbd_nav.dart'
+    show Keymap, ShortcutStorage;
 
 /// Mounts [html] on the test page itself, rather than on a detached document,
 /// so that it gets laid out (visibility checks) and can get focused.
@@ -85,4 +94,63 @@ List<String> recordMenuClicks() {
     }).toJS,
   );
   return labels;
+}
+
+/// A `keydown` like the ones the browser dispatches.
+KeyboardEvent keyDown(
+  String key, {
+  bool ctrl = false,
+  bool alt = false,
+  bool shift = false,
+  bool meta = false,
+  bool altGraph = false,
+}) => KeyboardEvent(
+  'keydown',
+  KeyboardEventInit(
+    key: key,
+    ctrlKey: ctrl,
+    altKey: alt,
+    shiftKey: shift,
+    metaKey: meta,
+    modifierAltGraph: altGraph,
+    bubbles: true,
+    cancelable: true,
+  ),
+);
+
+/// Keeps the shortcuts in memory, like `chrome.storage.sync` would.
+class FakeShortcutStorage implements ShortcutStorage {
+  Keymap stored;
+  final List<void Function(Keymap)> _listeners = <void Function(Keymap)>[];
+  int saves = 0;
+  Object? failure;
+
+  FakeShortcutStorage([Keymap? stored]) : stored = stored ?? Keymap.defaults();
+
+  @override
+  Future<Keymap> load() async {
+    if (failure != null) throw failure!;
+    return stored;
+  }
+
+  @override
+  Future<void> save(Keymap keymap) async {
+    if (failure != null) throw failure!;
+    saves++;
+    stored = keymap;
+    // `chrome.storage.onChanged` also fires on the page that saved.
+    changeTo(keymap);
+  }
+
+  @override
+  void onChange(void Function(Keymap keymap) listener) =>
+      _listeners.add(listener);
+
+  /// Like a change made on another tab, or another device.
+  void changeTo(Keymap keymap) {
+    stored = keymap;
+    for (final void Function(Keymap) listener in _listeners) {
+      listener(keymap);
+    }
+  }
 }

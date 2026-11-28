@@ -1,0 +1,207 @@
+import 'dart:async' show Future;
+
+import 'package:test/test.dart'
+    show contains, expect, group, isNull, setUp, tearDown, test;
+import 'package:web/web.dart' show Element, HTMLElement, document;
+import 'package:youtube_kbd_nav/src/utils/dom.dart';
+import 'package:youtube_kbd_nav/youtube_kbd_nav.dart'
+    show Command, Keymap, OptionsPage, Shortcut;
+
+import 'utils.dart';
+
+void main() {
+  late HTMLElement root;
+  late FakeShortcutStorage storage;
+
+  Future<void> open({bool isMac = false, bool withStorage = true}) async {
+    root = mount('<main></main>').querySelector('main')! as HTMLElement;
+    await OptionsPage(
+      root,
+      storage: withStorage ? storage : null,
+      isMac: isMac,
+    ).start();
+  }
+
+  Element row(Command command) =>
+      root.querySelector('[data-command="${command.id}"]')!;
+
+  HTMLElement buttonOf(Command command, String className) =>
+      row(command).querySelector('.$className')! as HTMLElement;
+
+  String shortcutText(Command command) =>
+      buttonOf(command, 'shortcut').textContent!;
+
+  String status() => root.querySelector('#status')!.textContent!;
+
+  void press(
+    String key, {
+    bool ctrl = false,
+    bool shift = false,
+    bool meta = false,
+  }) => (document.activeElement ?? document.body!).dispatchEvent(
+    keyDown(key, ctrl: ctrl, shift: shift, meta: meta),
+  );
+
+  /// Lets the saving finish.
+  Future<void> settle() => Future<void>.delayed(Duration.zero);
+
+  setUp(() => storage = FakeShortcutStorage());
+
+  // The page listens to the document's key presses, and the document outlives
+  // each test, so recording is never left on.
+  tearDown(() => press('Escape'));
+
+  group('Showing |', () {
+    test('Every command, with its shortcut', () async {
+      await open();
+
+      for (final Command command in Command.values) {
+        expect(row(command).textContent, contains(command.label));
+        expect(
+          shortcutText(command),
+          command.defaultShortcut.label(isMac: false),
+        );
+      }
+      expect(shortcutText(Command.addToWatchLater), 'Ctrl + Y');
+    });
+
+    test('The saved shortcuts', () async {
+      storage.stored = Keymap.defaults()
+          .withShortcut(Command.like, const Shortcut('k'))
+          .withShortcut(Command.dislike, null);
+
+      await open();
+
+      expect(shortcutText(Command.like), 'K');
+      expect(shortcutText(Command.dislike), 'Off');
+    });
+
+    test('Mac symbols', () async {
+      await open(isMac: true);
+
+      expect(root.textContent, contains('with ⌘'));
+    });
+  });
+
+  group('Changing |', () {
+    test('Click, then press the new keys', () async {
+      await open();
+
+      buttonOf(Command.like, 'shortcut').click();
+      expect(shortcutText(Command.like), contains('Press the new keys'));
+
+      // Modifiers alone keep it waiting for the rest.
+      press('Control', ctrl: true);
+      expect(shortcutText(Command.like), contains('Press the new keys'));
+
+      press('k', ctrl: true);
+      await settle();
+
+      expect(shortcutText(Command.like), 'Ctrl + K');
+      expect(storage.stored[Command.like], const Shortcut('k', ctrl: true));
+      expect(status(), contains('is now Ctrl + K'));
+      expect(document.activeElement, buttonOf(Command.like, 'shortcut'));
+    });
+
+    test('Esc cancels', () async {
+      await open();
+
+      buttonOf(Command.like, 'shortcut').click();
+      press('Escape');
+      await settle();
+
+      expect(shortcutText(Command.like), 'V');
+      expect(storage.saves, 0);
+    });
+
+    test('Shortcuts already in use are refused', () async {
+      await open();
+
+      buttonOf(Command.like, 'shortcut').click();
+      press('z');
+      await settle();
+
+      expect(status(), contains('already used to “Select the next thumbnail”'));
+      expect(storage.saves, 0);
+      // Still waiting for other keys.
+      press('k');
+      await settle();
+      expect(storage.stored[Command.like], const Shortcut('k'));
+    });
+
+    test('Pages can\'t use the new tab modifier', () async {
+      await open();
+
+      buttonOf(Command.home, 'shortcut').click();
+      press('g', ctrl: true);
+      await settle();
+
+      expect(status(), contains('Ctrl is what opens the page in a new tab'));
+      expect(storage.saves, 0);
+    });
+
+    test('Turning off, and resetting', () async {
+      await open();
+      expect(row(Command.like).querySelector('.reset'), isNull);
+
+      buttonOf(Command.like, 'turn-off').click();
+      await settle();
+
+      expect(shortcutText(Command.like), 'Off');
+      expect(storage.stored[Command.like], isNull);
+      expect(row(Command.like).querySelector('.turn-off'), isNull);
+
+      buttonOf(Command.like, 'reset').click();
+      await settle();
+
+      expect(shortcutText(Command.like), 'V');
+      expect(storage.stored.isAllDefault, true);
+    });
+
+    test('Resetting everything', () async {
+      storage.stored = Keymap.defaults()
+          .withShortcut(Command.like, const Shortcut('k'))
+          .withShortcut(Command.home, null);
+      await open();
+
+      (root.querySelector('#reset-all')! as HTMLElement).click();
+      await settle();
+
+      expect(storage.stored.isAllDefault, true);
+      expect(shortcutText(Command.like), 'V');
+      expect(shortcutText(Command.home), 'Q');
+    });
+
+    test('Follows changes made elsewhere', () async {
+      await open();
+
+      storage.changeTo(
+        Keymap.defaults().withShortcut(Command.like, const Shortcut('l')),
+      );
+
+      expect(shortcutText(Command.like), 'L');
+    });
+
+    test('Saving errors are shown', () async {
+      await open();
+      storage.failure = 'Quota exceeded';
+
+      buttonOf(Command.like, 'turn-off').click();
+      await settle();
+
+      expect(
+        status(),
+        contains("Couldn't save your shortcuts: Quota exceeded"),
+      );
+    });
+  });
+
+  test('Without storage, the shortcuts can only be looked at', () async {
+    await open(withStorage: false);
+
+    expect(buttonOf(Command.like, 'shortcut').hasAttribute('disabled'), true);
+    expect(row(Command.like).querySelector('.turn-off'), isNull);
+    expect(status(), contains("can't be changed"));
+    expect(document.queryAll('#reset-all[disabled]').length, 1);
+  });
+}

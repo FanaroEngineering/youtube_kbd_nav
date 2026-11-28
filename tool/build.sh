@@ -6,14 +6,15 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 BUILD_DIR="build"
-FILES=(manifest.json content.dart.js favicon.png)
+FILES=(manifest.json content.dart.js options.html options.dart.js favicon.png)
 
 mkdir -p "$BUILD_DIR"
 
 dart pub get
 dart compile js --csp -O4 --no-source-maps -o "$BUILD_DIR/content.dart.js" web/content.dart
+dart compile js --csp -O4 --no-source-maps -o "$BUILD_DIR/options.dart.js" web/options.dart
 
-cp web/manifest.json "$BUILD_DIR"
+cp web/manifest.json web/options.html "$BUILD_DIR"
 cp assets/favicon.png "$BUILD_DIR"
 
 # The stores expect `manifest.json` at the root of the zip.

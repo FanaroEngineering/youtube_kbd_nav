@@ -10,3 +10,15 @@ export 'src/components/thumbnails.dart' show Thumbnails;
 export 'src/components/url_handler.dart' show UrlHandler;
 export 'src/components/video_buttons.dart' show VideoButtons;
 export 'src/kbd.dart' show Kbd;
+export 'src/options/options_page.dart' show OptionsPage;
+export 'src/shortcuts/command.dart' show Command, CommandGroup;
+export 'src/shortcuts/keymap.dart'
+    show
+        CommandMatch,
+        Keymap,
+        NewTabModifierReserved,
+        ShortcutProblem,
+        ShortcutTaken;
+export 'src/shortcuts/shortcut.dart' show Shortcut;
+export 'src/shortcuts/shortcut_storage.dart'
+    show ChromeShortcutStorage, ShortcutStorage, ShortcutStorageException;
