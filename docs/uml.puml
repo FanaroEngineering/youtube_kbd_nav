@@ -143,32 +143,21 @@ class "youtube_kbd_nav::src::kbd.dart::Kbd" {
   -Playlist _playlist
   -Logo _logo
   -bool _onSwitch
+  -Keymap _keymap
+  {static} -bool _isMac
   {static} -String _url
   -bool _isTyping
   -bool _isVideo
   -void _initialLogo()
+  -void _loadShortcuts()
   -void _toggleExtension()
   -void _handleKeyboardEvent()
   -void _completeReset()
   -void _resetThumbnails()
-  -Future<void> _keySwitch()
-  -Future<void> _yShortcut()
-  -Future<void> _togglePip()
-  -void _thumbnailForwards()
-  -void _thumbnailBackwards()
-  -void _navigateHome()
-  -void _navigateThumbnailLink()
+  -Future<void> _run()
+  -Future<void> _addToWatchLater()
   -void _navigate()
-  -void _navigateHistory()
-  -Future<void> _toggleSubscription()
-  -void _like()
-  -void _dislike()
-  -void _notificationPopUp()
   -Future<void> _copyVideoUrl()
-  -void _commentBoxFocus()
-  -void _navigateToChannel()
-  -void _navigateToVideoChannel()
-  -void _toggleDescription()
   -void _togglePlayerFocus()
   -void _watchLater()
 }
@@ -179,6 +168,120 @@ class "youtube_kbd_nav::src::kbd.dart::Kbd" {
 "youtube_kbd_nav::src::kbd.dart::Kbd" o-- "youtube_kbd_nav::src::components::player_focus_lock.dart::PlayerFocusLock"
 "youtube_kbd_nav::src::kbd.dart::Kbd" o-- "youtube_kbd_nav::src::components::playlist.dart::Playlist"
 "youtube_kbd_nav::src::kbd.dart::Kbd" o-- "youtube_kbd_nav::src::components::logo.dart::Logo"
+"youtube_kbd_nav::src::kbd.dart::Kbd" o-- "youtube_kbd_nav::src::shortcuts::keymap.dart::Keymap"
+"youtube_kbd_nav::src::kbd.dart::Kbd" ..> "youtube_kbd_nav::src::shortcuts::shortcut_storage.dart::ShortcutStorage"
+
+class "youtube_kbd_nav::src::shortcuts::shortcut.dart::Shortcut" {
+  +String key
+  +bool ctrl
+  +bool alt
+  +bool shift
+  +bool meta
+  +bool hasModifier
+  {static} +Shortcut? fromEvent()
+  +bool hasNewTabModifier()
+  +Shortcut withNewTabModifier()
+  +String label()
+  +Map<String, Object> toJson()
+  {static} +Shortcut? fromJson()
+}
+
+enum "youtube_kbd_nav::src::shortcuts::command.dart::CommandGroup" {
+  general
+  thumbnails
+  pages
+  videoPage
+}
+
+enum "youtube_kbd_nav::src::shortcuts::command.dart::Command" {
+  +String id
+  +String label
+  +CommandGroup group
+  +Shortcut defaultShortcut
+  +bool opensPage
+  +bool worksWhileTyping
+  {static} +Command? byId()
+}
+
+"youtube_kbd_nav::src::shortcuts::command.dart::Command" o-- "youtube_kbd_nav::src::shortcuts::command.dart::CommandGroup"
+"youtube_kbd_nav::src::shortcuts::command.dart::Command" o-- "youtube_kbd_nav::src::shortcuts::shortcut.dart::Shortcut"
+
+class "youtube_kbd_nav::src::shortcuts::keymap.dart::Keymap" {
+  -Map<Command, Shortcut?> _shortcuts
+  +bool isAllDefault
+  +Shortcut? []()
+  +bool isDefault()
+  +Keymap withShortcut()
+  +Keymap reset()
+  +CommandMatch? match()
+  +ShortcutProblem? problemWith()
+  +Map<String, Object?> toJson()
+  {static} +Keymap fromJson()
+}
+
+class "youtube_kbd_nav::src::shortcuts::keymap.dart::CommandMatch" {
+  +Command command
+  +Shortcut shortcut
+  +bool inNewTab
+}
+
+abstract class "youtube_kbd_nav::src::shortcuts::keymap.dart::ShortcutProblem"
+class "youtube_kbd_nav::src::shortcuts::keymap.dart::ShortcutTaken" {
+  +Command command
+  +bool inNewTab
+}
+class "youtube_kbd_nav::src::shortcuts::keymap.dart::NewTabModifierReserved"
+
+"youtube_kbd_nav::src::shortcuts::keymap.dart::ShortcutProblem" <|-- "youtube_kbd_nav::src::shortcuts::keymap.dart::ShortcutTaken"
+"youtube_kbd_nav::src::shortcuts::keymap.dart::ShortcutProblem" <|-- "youtube_kbd_nav::src::shortcuts::keymap.dart::NewTabModifierReserved"
+"youtube_kbd_nav::src::shortcuts::keymap.dart::Keymap" o-- "youtube_kbd_nav::src::shortcuts::command.dart::Command"
+"youtube_kbd_nav::src::shortcuts::keymap.dart::Keymap" o-- "youtube_kbd_nav::src::shortcuts::shortcut.dart::Shortcut"
+"youtube_kbd_nav::src::shortcuts::keymap.dart::Keymap" ..> "youtube_kbd_nav::src::shortcuts::keymap.dart::CommandMatch"
+"youtube_kbd_nav::src::shortcuts::keymap.dart::Keymap" ..> "youtube_kbd_nav::src::shortcuts::keymap.dart::ShortcutProblem"
+
+interface "youtube_kbd_nav::src::shortcuts::shortcut_storage.dart::ShortcutStorage" {
+  +Future<Keymap> load()
+  +Future<void> save()
+  +void onChange()
+}
+
+class "youtube_kbd_nav::src::shortcuts::shortcut_storage.dart::ChromeShortcutStorage" {
+  {static} -String _storageKey
+  -JSObject _chrome
+  -String? _lastError
+  {static} +ChromeShortcutStorage? available()
+  +Future<Keymap> load()
+  +Future<void> save()
+  +void onChange()
+  {static} -Keymap _keymapFrom()
+}
+
+"youtube_kbd_nav::src::shortcuts::shortcut_storage.dart::ShortcutStorage" <|.. "youtube_kbd_nav::src::shortcuts::shortcut_storage.dart::ChromeShortcutStorage"
+
+class "youtube_kbd_nav::src::options::options_page.dart::OptionsPage" {
+  -Element _root
+  -ShortcutStorage? _storage
+  -bool _isMac
+  -Document _document
+  -Keymap _keymap
+  -Command? _recording
+  -bool _rendering
+  +Future<void> start()
+  -Future<void> _change()
+  -void _startRecording()
+  -void _cancelRecording()
+  -void _onKeyDown()
+  -String _describe()
+  -void _render()
+  -String? _selectorOfFocused()
+  -void _renderContents()
+  -Element _group()
+  -Element _row()
+  -void _setStatus()
+}
+
+"youtube_kbd_nav::src::options::options_page.dart::OptionsPage" o-- "youtube_kbd_nav::src::shortcuts::keymap.dart::Keymap"
+"youtube_kbd_nav::src::options::options_page.dart::OptionsPage" o-- "youtube_kbd_nav::src::shortcuts::shortcut_storage.dart::ShortcutStorage"
 
 class "youtube_kbd_nav::src::utils::popups.dart::Popups" {
   {static} -String _popupsQuery
