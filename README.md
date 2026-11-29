@@ -181,7 +181,7 @@ If, due to a mistake, the table below isn't working as expected, go to the [`lib
 | <kbd>Ctrl</kbd> + <kbd>h</kbd>     | New Tab to YouTube History                              |
 | <kbd>u</kbd>                       | Toggle subscription to the channel<sup>1 \| 9</sup>     |
 | <kbd>v</kbd>                       | Like the video<sup>1</sup>                              |
-| <kbd>n</kbd>                       | Dislike the video<sup>1</sup>                           |
+| <kbd>n</kbd>                       | Dislike the video<sup>1 \| 12</sup>                     |
 | <kbd>b</kbd>                       | Copies the shortened URL of the video<sup>2</sup>       |
 | <kbd>y</kbd>                       | Opens the notification pop-up                           |
 | <kbd>Ctrl</kbd> + <kbd>y</kbd>     | Add video to the watch later<sup>6</sup> playlist       |
@@ -197,19 +197,20 @@ If, due to a mistake, the table below isn't working as expected, go to the [`lib
 | <kbd>.</kbd>                       | Go to the Watch Later playlist<sup>8</sup>              |
 | <kbd>Ctrl</kbd> + <kbd>.</kbd>     | Go to the Watch Later playlist in a new tab<sup>8</sup> |
 
-<sub>1: Only works when signed-in and on a video page.</sub> \
-<sub>2: Only works when on a video page.</sub> \
-<sub>3: The comment section needs to be loaded for this to work.</sub> \
+<sub>1: Only works when signed in, on a video page or a Short.</sub> \
+<sub>2: Only works on a video page or a Short.</sub> \
+<sub>3: On video pages, the comment section needs to be loaded for this to work. On Shorts, it opens the comments first.</sub> \
 <sub>4: Since YouTube doesn't expose the channel's link when you're on a video page, this shortcut won't work on video pages.</sub> \
 <sub>5: On video pages, the player keeps the focus, so that YouTube's player shortcuts (e.g. <kbd>Space</kbd> or the arrows) always act on the video: whatever you click still works, but the focus then goes back to the player. Only <kbd>\\</kbd> takes the focus away from the player, until you press it again (or open another video). Text fields (e.g. the search or comment boxes), the player's own controls, open menus and dialogs, and the live chat keep the focus while you use them. The decoration at the bottom of the player shows whether it has the focus.</sub> \
-<sub>6: Adds the selected thumbnail or, if no thumbnail is selected and you're on a video page, the video itself.</sub> \
+<sub>6: Adds the selected thumbnail or, if no thumbnail is selected and you're on a video page or a Short, the video itself.</sub> \
 <sub>7: The extension logo appears right next to YouTube's when the extension is enabled.</sub> \
 <sub>8: Once in the Watch Later playlist page, press <kbd>.</kbd> again to play the videos.</sub> \
 <sub>9: To unsubscribe, press it once to open YouTube's "Unsubscribe from ...?" dialog, and then again to confirm it.</sub> \
 <sub>10: Not available on Firefox, which doesn't implement the Picture-in-Picture API &mdash; use Firefox's own Picture-in-Picture button instead.</sub> \
-<sub>11: Only on Shorts, where YouTube's own <kbd>Space</kbd> doesn't play or pause the video (only its <kbd>k</kbd> does). On regular videos, <kbd>Space</kbd> is YouTube's.</sub>
+<sub>11: Only on Shorts, where YouTube's own <kbd>Space</kbd> doesn't play or pause the video (only its <kbd>k</kbd> does). On regular videos, <kbd>Space</kbd> is YouTube's.</sub> \
+<sub>12: YouTube doesn't currently have a dislike button on Shorts.</sub>
 
-Some of these shortcuts (subscribing, and adding to Watch Later) rely on YouTube's labels being in English, since nothing else tells those menu items apart.
+Some of these shortcuts (subscribing, adding to Watch Later and, on Shorts, the comments and the description) rely on YouTube's labels being in English, since nothing else tells those menu items apart.
 
 [command_dart]: lib/src/shortcuts/command.dart
 [kbd_dart]: lib/src/kbd.dart
