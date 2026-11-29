@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "YouTube Kbd Nav",
   "author": "Philippe Fanaro",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "description": "YouTube keyboard navigation to the max.",
   "content_scripts": [
     {
