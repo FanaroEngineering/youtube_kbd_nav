@@ -290,7 +290,6 @@ interface "youtube_kbd_nav::src::shortcuts::shortcut_storage.dart::ShortcutStora
 
 class "youtube_kbd_nav::src::shortcuts::shortcut_storage.dart::ChromeShortcutStorage" {
   {static} -String _storageKey
-  -JSObject _chrome
   -String? _lastError
   {static} +ChromeShortcutStorage? available()
   +Future<Keymap> load()
