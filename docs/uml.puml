@@ -70,6 +70,14 @@ class "youtube_kbd_nav::src::components::playlist.dart::Playlist" {
 
 "youtube_kbd_nav::src::components::playlist.dart::Playlist" o-- "web::Document"
 
+class "youtube_kbd_nav::src::components::shorts.dart::Shorts" {
+  -Document _document
+  -HTMLVideoElement? _video
+  +void togglePlayback()
+}
+
+"youtube_kbd_nav::src::components::shorts.dart::Shorts" o-- "web::Document"
+
 class "youtube_kbd_nav::src::components::thumbnails.dart::Thumbnails" {
   {static} -String _selectedAttribute
   {static} -String _adsQuery
@@ -110,6 +118,7 @@ class "youtube_kbd_nav::src::components::url_handler.dart::UrlHandler" {
   {static} -String _playlistTags
   {static} +String tags()
   {static} +bool isVideo()
+  {static} +bool isShorts()
   {static} +bool isPlaylist()
   {static} +bool isWatchLater()
   {static} +bool isChannel()
@@ -142,6 +151,7 @@ class "youtube_kbd_nav::src::kbd.dart::Kbd" {
   -Player _player
   -PlayerFocusLock _focusLock
   -Playlist _playlist
+  -Shorts _shorts
   -Logo _logo
   -bool _onSwitch
   -Keymap _keymap
@@ -149,6 +159,7 @@ class "youtube_kbd_nav::src::kbd.dart::Kbd" {
   {static} -String _url
   -bool _isTyping
   -bool _isVideo
+  -bool _isShorts
   -void _initialLogo()
   -void _loadShortcuts()
   -void _toggleExtension()
@@ -168,6 +179,7 @@ class "youtube_kbd_nav::src::kbd.dart::Kbd" {
 "youtube_kbd_nav::src::kbd.dart::Kbd" o-- "youtube_kbd_nav::src::components::player.dart::Player"
 "youtube_kbd_nav::src::kbd.dart::Kbd" o-- "youtube_kbd_nav::src::components::player_focus_lock.dart::PlayerFocusLock"
 "youtube_kbd_nav::src::kbd.dart::Kbd" o-- "youtube_kbd_nav::src::components::playlist.dart::Playlist"
+"youtube_kbd_nav::src::kbd.dart::Kbd" o-- "youtube_kbd_nav::src::components::shorts.dart::Shorts"
 "youtube_kbd_nav::src::kbd.dart::Kbd" o-- "youtube_kbd_nav::src::components::logo.dart::Logo"
 "youtube_kbd_nav::src::kbd.dart::Kbd" o-- "youtube_kbd_nav::src::shortcuts::keymap.dart::Keymap"
 "youtube_kbd_nav::src::kbd.dart::Kbd" ..> "youtube_kbd_nav::src::shortcuts::shortcut_storage.dart::ShortcutStorage"
@@ -192,6 +204,7 @@ enum "youtube_kbd_nav::src::shortcuts::command.dart::CommandGroup" {
   thumbnails
   pages
   videoPage
+  shorts
 }
 
 enum "youtube_kbd_nav::src::shortcuts::command.dart::Command" {
