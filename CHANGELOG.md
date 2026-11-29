@@ -1,3 +1,7 @@
+## Unreleased
+
+- <kbd>Space</kbd> now plays or pauses Shorts, which YouTube's own <kbd>Space</kbd> doesn't (only its <kbd>k</kbd> does). Like the other shortcuts, it can be changed or turned off in the options.
+
 ## 1.2.0
 
 - The shortcuts can now be customized, or turned off, in the extension's options page.
