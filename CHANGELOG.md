@@ -1,3 +1,7 @@
+## 1.3.1
+
+- The extension's code now calls `chrome.storage.sync` by its full name, so that the Chrome Web Store's review can tell that the `storage` permission is used (it keeps your custom shortcuts). Nothing else changes.
+
 ## 1.3.0
 
 - <kbd>Space</kbd> now plays or pauses Shorts, which YouTube's own <kbd>Space</kbd> doesn't (only its <kbd>k</kbd> does). Like the other shortcuts, it can be changed or turned off in the options.
