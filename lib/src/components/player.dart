@@ -1,7 +1,5 @@
 import 'dart:async' show Future;
-import 'dart:js_interop'
-    show FunctionToJSExportedDartFunction, JSObject, JSPromiseToFuture;
-import 'dart:js_interop_unsafe' show JSObjectUnsafeUtilExtension;
+import 'dart:js_interop' show FunctionToJSExportedDartFunction;
 
 import 'package:meta/meta.dart' show immutable;
 import 'package:web/web.dart'
@@ -16,6 +14,7 @@ import 'package:web/web.dart'
         document;
 
 import '../utils/annotations.dart' show VisibleForTesting;
+import '../utils/picture_in_picture.dart' show togglePictureInPicture;
 
 @immutable
 class Player {
@@ -37,21 +36,7 @@ class Player {
               _document.querySelector('video'))
           as HTMLVideoElement?;
 
-  /// Firefox doesn't implement the Picture-in-Picture API (it has its own
-  /// Picture-in-Picture button instead).
-  bool get _pipSupported =>
-      (_document as JSObject).has('pictureInPictureEnabled') &&
-      _document.pictureInPictureEnabled;
-
-  Future<void> togglePip() async {
-    if (!_pipSupported) return;
-
-    if (_document.pictureInPictureElement != null) {
-      await _document.exitPictureInPicture().toDart;
-    } else {
-      await _video?.requestPictureInPicture().toDart;
-    }
-  }
+  Future<void> togglePip() => togglePictureInPicture(_video, _document);
 
   bool get exists => _playerDiv != null;
 

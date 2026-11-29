@@ -4,7 +4,7 @@ enum CommandGroup {
   general('General'),
   thumbnails('Thumbnails'),
   pages('Pages'),
-  videoPage('Video page'),
+  videoPage('Videos and Shorts'),
   shorts('Shorts');
 
   final String label;

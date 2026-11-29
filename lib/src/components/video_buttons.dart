@@ -8,13 +8,14 @@ import '../utils/annotations.dart' show VisibleForTesting;
 import '../utils/dom.dart';
 import '../utils/popups.dart' show Popups;
 import 'thumbnails.dart' show Thumbnails;
+import 'video_actions.dart' show VideoActions;
 
-/// The buttons on a video's page.
+/// The buttons on a video's page (`/watch`).
 ///
 /// Some of these rely on YouTube's (English) labels, as there's nothing else
 /// telling the buttons and menu items apart.
 @immutable
-class VideoButtons {
+class VideoButtons implements VideoActions {
   final Document _document;
 
   VideoButtons({@VisibleForTesting.document() Document? doc})
@@ -36,12 +37,14 @@ class VideoButtons {
   // --------------------------------------------------------------------------
   // Like & Dislike
 
+  @override
   void like() => _metadata.queryFirstOf(const <String>[
     'like-button-view-model button',
     '#segmented-like-button button',
     'ytd-toggle-button-renderer button',
   ])?.click();
 
+  @override
   void dislike() => _metadata.queryFirstOf(const <String>[
     'dislike-button-view-model button',
     '#segmented-dislike-button button',
@@ -55,8 +58,9 @@ class VideoButtons {
   /// Unsubscribing goes through YouTube's notifications menu ("Subscribed ▾")
   /// and then YouTube asks for a confirmation, which you give by toggling
   /// again.
+  @override
   Future<void> toggleSubscription() async {
-    final Element? confirmUnsubscribe = _unsubscribeConfirmation;
+    final Element? confirmUnsubscribe = _popups.unsubscribeConfirmation;
     if (confirmUnsubscribe != null) {
       confirmUnsubscribe.click();
       return;
@@ -95,21 +99,6 @@ class VideoButtons {
     }
   }
 
-  /// The "Unsubscribe" button of YouTube's "Unsubscribe from ...?" dialog,
-  /// if that dialog is open.
-  Element? get _unsubscribeConfirmation {
-    final Element? dialog = _popups.findInOpenPopups(
-      'yt-confirm-dialog-renderer',
-    );
-    if (dialog == null || !dialog.normalizedText.contains('unsubscribe')) {
-      return null;
-    }
-    return dialog.queryFirstOf(const <String>[
-      '#confirm-button button',
-      '#confirm-button',
-    ]);
-  }
-
   // --------------------------------------------------------------------------
   // Watch Later
 
@@ -117,6 +106,7 @@ class VideoButtons {
   ///
   /// Depending on the window's width, "Save" is either one of the buttons
   /// below the video, or inside the "..." menu next to them.
+  @override
   Future<void> addToWatchLater() async {
     final Element? saveButton = _metadata
         .queryAll('#actions button[aria-label]')
@@ -167,7 +157,8 @@ class VideoButtons {
   ///
   /// YouTube only loads the comments once they're scrolled into view, and only
   /// creates the actual comment box once its placeholder is clicked.
-  void commentBoxFocus() {
+  @override
+  Future<void> commentBoxFocus() async {
     final Element page = _watchPage;
 
     final HTMLElement? commentBox =
@@ -192,6 +183,7 @@ class VideoButtons {
     }
   }
 
+  @override
   String? get channelLink =>
       (_metadata.queryFirstOf(const <String>[
                 'ytd-video-owner-renderer a[href]',
@@ -201,7 +193,8 @@ class VideoButtons {
               as HTMLAnchorElement?)
           ?.href;
 
-  void toggleDescription() {
+  @override
+  Future<void> toggleDescription() async {
     final Element? expander = _metadata.queryFirstOf(const <String>[
       '#description-inline-expander',
       'ytd-text-inline-expander',

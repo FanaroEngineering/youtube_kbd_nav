@@ -154,3 +154,16 @@ class FakeShortcutStorage implements ShortcutStorage {
     }
   }
 }
+
+/// YouTube's "Unsubscribe from ...?" dialog.
+const String unsubscribeDialogHtml = '''
+  <tp-yt-paper-dialog>
+    <yt-confirm-dialog-renderer>
+      <yt-formatted-string id="text">Unsubscribe from dummyChannel?</yt-formatted-string>
+      <div id="buttons">
+        <yt-button-renderer id="cancel-button"><button>Cancel</button></yt-button-renderer>
+        <yt-button-renderer id="confirm-button"><button>Unsubscribe</button></yt-button-renderer>
+      </div>
+    </yt-confirm-dialog-renderer>
+  </tp-yt-paper-dialog>
+''';

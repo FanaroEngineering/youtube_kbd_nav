@@ -133,8 +133,16 @@ void main() {
       expect(UrlHandler.shortenLink(completeLink), 'https://youtu.be/code');
     });
 
+    test('Shorts, like YouTube shares them', () {
+      expect(
+        UrlHandler.shortenLink('https://www.youtube.com/shorts/code?feature=x'),
+        'https://youtube.com/shorts/code',
+      );
+    });
+
     test('Only videos can be shortened', () {
       expect(UrlHandler.shortenLink('https://www.youtube.com/'), isNull);
+      expect(UrlHandler.shortenLink('https://www.youtube.com/shorts/'), isNull);
     });
   });
 }

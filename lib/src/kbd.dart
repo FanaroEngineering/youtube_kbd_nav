@@ -12,6 +12,7 @@ import 'components/playlist.dart' show Playlist;
 import 'components/shorts.dart' show Shorts;
 import 'components/thumbnails.dart' show Thumbnails;
 import 'components/url_handler.dart' show UrlHandler;
+import 'components/video_actions.dart' show VideoActions;
 import 'components/video_buttons.dart' show VideoButtons;
 import 'shortcuts/command.dart' show Command;
 import 'shortcuts/keymap.dart' show CommandMatch, Keymap;
@@ -152,23 +153,27 @@ class Kbd {
       case Command.watchLater:
         _watchLater(inNewTab: inNewTab);
       case Command.subscribe:
-        if (_isVideo) await _videoButtons.toggleSubscription();
+        await _videoActions?.toggleSubscription();
       case Command.like:
-        if (_isVideo) _videoButtons.like();
+        _videoActions?.like();
       case Command.dislike:
-        if (_isVideo) _videoButtons.dislike();
+        _videoActions?.dislike();
       case Command.copyShortLink:
         await _copyVideoUrl();
       case Command.commentBox:
-        if (_isVideo) _videoButtons.commentBoxFocus();
+        await _videoActions?.commentBoxFocus();
       case Command.description:
-        if (_isVideo) _videoButtons.toggleDescription();
+        await _videoActions?.toggleDescription();
       case Command.videoChannel:
-        if (_isVideo) _navigate(_videoButtons.channelLink, inNewTab: inNewTab);
+        _navigate(_videoActions?.channelLink, inNewTab: inNewTab);
       case Command.playerFocus:
         _togglePlayerFocus();
       case Command.pictureInPicture:
-        if (_isVideo) await _player.togglePip();
+        if (_isVideo) {
+          await _player.togglePip();
+        } else if (_isShorts) {
+          await _shorts.togglePip();
+        }
       case Command.shortsPlayback:
         if (_isShorts) _shorts.togglePlayback();
     }
@@ -178,14 +183,21 @@ class Kbd {
   Future<void> _addToWatchLater() async {
     if (!_thumbnails.cycles.uncycled) {
       await _thumbnails.addToWatchLater();
-    } else if (_isVideo) {
-      await _videoButtons.addToWatchLater();
+    } else {
+      await _videoActions?.addToWatchLater();
     }
   }
 
   bool get _isVideo => UrlHandler.isVideo(_url);
 
   bool get _isShorts => UrlHandler.isShorts(_url);
+
+  /// The buttons of the video on screen, on a video page or a Short.
+  VideoActions? get _videoActions => _isVideo
+      ? _videoButtons
+      : _isShorts
+      ? _shorts
+      : null;
 
   /// Navigates to [url], or opens it on a new tab.
   void _navigate(String? url, {required bool inNewTab}) {
@@ -200,7 +212,7 @@ class Kbd {
 
   Future<void> _copyVideoUrl() async {
     final String? shortLink = UrlHandler.shortenLink(_url);
-    if (_isVideo && shortLink != null) {
+    if ((_isVideo || _isShorts) && shortLink != null) {
       await window.navigator.clipboard.writeText(shortLink).toDart;
     }
   }

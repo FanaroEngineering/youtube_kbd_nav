@@ -82,11 +82,24 @@ class UrlHandler {
   static String prefixedLink(String url) =>
       url.startsWith('https://') ? url : youtubeHome + url;
 
-  /// `https://www.youtube.com/watch?v=<id>&...` → `https://youtu.be/<id>`.
+  /// `https://www.youtube.com/watch?v=<id>&...` → `https://youtu.be/<id>`,
+  /// and `https://www.youtube.com/shorts/<id>?...` →
+  /// `https://youtube.com/shorts/<id>`.
   ///
   /// Returns `null` if [url] isn't a video's URL.
   static String? shortenLink(String url) {
-    final String? videoId = Uri.tryParse(url)?.queryParameters['v'];
+    final Uri? uri = Uri.tryParse(url);
+    if (uri == null) return null;
+
+    // Like the links YouTube shares Shorts with.
+    final List<String> segments = uri.pathSegments;
+    if (segments.length >= 2 &&
+        segments.first == 'shorts' &&
+        segments[1].isNotEmpty) {
+      return 'https://youtube.com/shorts/${segments[1]}';
+    }
+
+    final String? videoId = uri.queryParameters['v'];
     return videoId == null || videoId.isEmpty
         ? null
         : 'https://youtu.be/$videoId';

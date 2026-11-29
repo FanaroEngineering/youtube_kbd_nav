@@ -9,6 +9,7 @@ export 'src/components/playlist.dart' show Playlist;
 export 'src/components/shorts.dart' show Shorts;
 export 'src/components/thumbnails.dart' show Thumbnails;
 export 'src/components/url_handler.dart' show UrlHandler;
+export 'src/components/video_actions.dart' show VideoActions;
 export 'src/components/video_buttons.dart' show VideoButtons;
 export 'src/kbd.dart' show Kbd;
 export 'src/options/options_page.dart' show OptionsPage;

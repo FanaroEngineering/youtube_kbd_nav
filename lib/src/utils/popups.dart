@@ -82,4 +82,17 @@ class Popups {
     item?.click();
     return item != null;
   }
+
+  /// The "Unsubscribe" button of YouTube's "Unsubscribe from ...?" dialog,
+  /// if that dialog is open.
+  Element? get unsubscribeConfirmation {
+    final Element? dialog = findInOpenPopups('yt-confirm-dialog-renderer');
+    if (dialog == null || !dialog.normalizedText.contains('unsubscribe')) {
+      return null;
+    }
+    return dialog.queryFirstOf(const <String>[
+      '#confirm-button button',
+      '#confirm-button',
+    ]);
+  }
 }
