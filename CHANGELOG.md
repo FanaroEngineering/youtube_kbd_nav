@@ -1,6 +1,9 @@
 ## Unreleased
 
 - <kbd>Space</kbd> now plays or pauses Shorts, which YouTube's own <kbd>Space</kbd> doesn't (only its <kbd>k</kbd> does). Like the other shortcuts, it can be changed or turned off in the options.
+- The video shortcuts now work on Shorts too: like, subscribe, the comment box (which opens the comments first), the description, adding to Watch Later, copying the link (`https://youtube.com/shorts/<id>`), going to the channel, and Picture-in-Picture.
+    - YouTube doesn't currently have a dislike button on Shorts, though.
+    - The options page's "Video page" section is now "Videos and Shorts".
 
 ## 1.2.0
 
