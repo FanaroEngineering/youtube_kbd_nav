@@ -3,14 +3,14 @@ import 'dart:convert' show jsonDecode, jsonEncode;
 import 'dart:js_interop'
     show
         FunctionToJSExportedDartFunction,
+        JS,
         JSAny,
         NullableObjectUtilExtension,
         JSFunction,
         JSObject,
         JSString,
         JSStringToString,
-        StringToJSString,
-        globalContext;
+        StringToJSString;
 import 'dart:js_interop_unsafe' show JSObjectUnsafeUtilExtension;
 
 import 'keymap.dart' show Keymap;
@@ -40,35 +40,35 @@ class ShortcutStorageException implements Exception {
 ///
 /// Uses callbacks rather than promises, which work the same in Chrome and
 /// Firefox.
+///
+/// The browser's APIs are reached through their full paths (e.g.
+/// `chrome.storage.sync.get`), so that the compiled code spells them out: the
+/// Chrome Web Store's review looks for them to tell whether the `storage`
+/// permission is used.
 class ChromeShortcutStorage implements ShortcutStorage {
   static const String _storageKey = 'shortcuts';
 
-  final JSObject _chrome;
-
-  ChromeShortcutStorage._(this._chrome);
+  const ChromeShortcutStorage._();
 
   /// The extension's storage, or `null` outside of the extension (e.g. in
   /// tests), where there's no `chrome.storage`.
-  ///
-  /// [chrome] replaces the browser's `chrome` object, for testing.
-  static ChromeShortcutStorage? available({JSObject? chrome}) {
-    final JSAny? candidate = chrome ?? globalContext['chrome'];
-    if (candidate == null || !candidate.isA<JSObject>()) return null;
+  static ChromeShortcutStorage? available() {
+    final JSAny? chrome = _chrome;
+    if (chrome == null || !chrome.isA<JSObject>()) return null;
 
-    final JSObject chromeObject = candidate as JSObject;
-    final JSAny? storage = chromeObject['storage'];
-    if (storage == null || !(storage as JSObject).has('sync')) return null;
+    final JSAny? storage = _chromeStorage;
+    if (storage == null ||
+        !storage.isA<JSObject>() ||
+        !(storage as JSObject).has('sync')) {
+      return null;
+    }
 
-    return ChromeShortcutStorage._(chromeObject);
+    return const ChromeShortcutStorage._();
   }
-
-  JSObject get _storage => _chrome['storage']! as JSObject;
-
-  _StorageArea get _sync => _storage['sync']! as _StorageArea;
 
   /// The error of the last call, if it failed.
   String? get _lastError {
-    final JSAny? runtime = _chrome['runtime'];
+    final JSAny? runtime = _chromeRuntime;
     if (runtime == null) return null;
     final JSAny? error = (runtime as JSObject)['lastError'];
     if (error == null) return null;
@@ -81,7 +81,7 @@ class ChromeShortcutStorage implements ShortcutStorage {
   @override
   Future<Keymap> load() {
     final Completer<Keymap> completer = Completer<Keymap>();
-    _sync.get(
+    _getSynced(
       _storageKey.toJS,
       ((JSObject items) {
         final String? error = _lastError;
@@ -100,7 +100,7 @@ class ChromeShortcutStorage implements ShortcutStorage {
     final Completer<void> completer = Completer<void>();
     final JSObject items = JSObject()
       ..[_storageKey] = jsonEncode(keymap.toJson()).toJS;
-    _sync.set(
+    _setSynced(
       items,
       (() {
         final String? error = _lastError;
@@ -115,14 +115,13 @@ class ChromeShortcutStorage implements ShortcutStorage {
   }
 
   @override
-  void onChange(void Function(Keymap keymap) listener) =>
-      (_storage['onChanged']! as _ChangeEvent).addListener(
-        ((JSObject changes, JSString area) {
-          if (area.toDart != 'sync' || !changes.has(_storageKey)) return;
-          final JSObject change = changes[_storageKey]! as JSObject;
-          listener(_keymapFrom(change['newValue']));
-        }).toJS,
-      );
+  void onChange(void Function(Keymap keymap) listener) => _onStorageChanged(
+    ((JSObject changes, JSString area) {
+      if (area.toDart != 'sync' || !changes.has(_storageKey)) return;
+      final JSObject change = changes[_storageKey]! as JSObject;
+      listener(_keymapFrom(change['newValue']));
+    }).toJS,
+  );
 
   /// The shortcuts are stored as JSON. Anything else (e.g. nothing stored
   /// yet) means the defaults.
@@ -136,11 +135,24 @@ class ChromeShortcutStorage implements ShortcutStorage {
   }
 }
 
-extension type _StorageArea._(JSObject _) implements JSObject {
-  external void get(JSString key, JSFunction callback);
-  external void set(JSObject items, JSFunction callback);
-}
+@JS('chrome')
+external JSAny? get _chrome;
 
-extension type _ChangeEvent._(JSObject _) implements JSObject {
-  external void addListener(JSFunction listener);
-}
+// Only reached once `chrome` is known to be there.
+
+@JS('chrome.storage')
+external JSAny? get _chromeStorage;
+
+@JS('chrome.runtime')
+external JSAny? get _chromeRuntime;
+
+// Only reached once `chrome.storage.sync` is known to be there.
+
+@JS('chrome.storage.sync.get')
+external void _getSynced(JSString key, JSFunction callback);
+
+@JS('chrome.storage.sync.set')
+external void _setSynced(JSObject items, JSFunction callback);
+
+@JS('chrome.storage.onChanged.addListener')
+external void _onStorageChanged(JSFunction listener);

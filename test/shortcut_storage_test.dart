@@ -8,11 +8,22 @@ import 'dart:js_interop'
         JSObject,
         JSString,
         JSStringToString,
-        StringToJSString;
+        StringToJSString,
+        globalContext;
 import 'dart:js_interop_unsafe' show JSObjectUnsafeUtilExtension;
 
 import 'package:test/test.dart'
-    show equals, expect, group, isA, isNotNull, isNull, setUp, test, throwsA;
+    show
+        equals,
+        expect,
+        group,
+        isA,
+        isNotNull,
+        isNull,
+        setUp,
+        tearDown,
+        test,
+        throwsA;
 import 'package:youtube_kbd_nav/youtube_kbd_nav.dart'
     show
         ChromeShortcutStorage,
@@ -23,6 +34,9 @@ import 'package:youtube_kbd_nav/youtube_kbd_nav.dart'
 
 /// A stand-in for the browser's `chrome` object, with only what
 /// `chrome.storage.sync` needs.
+///
+/// The storage reaches for the global `chrome`, which the tests replace with
+/// it.
 class FakeChrome {
   final JSObject chrome = JSObject();
   final JSObject _data = JSObject();
@@ -77,23 +91,37 @@ class FakeChrome {
 }
 
 void main() {
+  // The test page's own, which isn't an extension page's.
+  final JSAny? browserChrome = globalContext['chrome'];
+
   late FakeChrome fake;
   late ChromeShortcutStorage storage;
 
   setUp(() {
     fake = FakeChrome();
-    storage = ChromeShortcutStorage.available(chrome: fake.chrome)!;
+    globalContext['chrome'] = fake.chrome;
+    storage = ChromeShortcutStorage.available()!;
   });
+
+  tearDown(() => globalContext['chrome'] = browserChrome);
 
   group('Availability |', () {
     test('Not outside of the extension', () {
-      // The test page isn't an extension page.
+      globalContext['chrome'] = browserChrome;
       expect(ChromeShortcutStorage.available(), isNull);
-      expect(ChromeShortcutStorage.available(chrome: JSObject()), isNull);
+
+      globalContext['chrome'] = JSObject();
+      expect(ChromeShortcutStorage.available(), isNull);
+
+      globalContext['chrome'] = JSObject()..['storage'] = JSObject();
+      expect(ChromeShortcutStorage.available(), isNull);
+
+      globalContext['chrome'] = null;
+      expect(ChromeShortcutStorage.available(), isNull);
     });
 
     test('Inside of it', () {
-      expect(ChromeShortcutStorage.available(chrome: fake.chrome), isNotNull);
+      expect(ChromeShortcutStorage.available(), isNotNull);
     });
   });
 
