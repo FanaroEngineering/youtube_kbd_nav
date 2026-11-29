@@ -193,6 +193,7 @@ If, due to a mistake, the table below isn't working as expected, go to the [`lib
 | <kbd>Ctrl</kbd> + <kbd>=</kbd>     | Go to the video's channel on a new tab<sup>2</sup>      |
 | <kbd>\\</kbd>                      | Release or restore the player's focus<sup>5</sup>       |
 | <kbd>w</kbd>                       | Toggle Picture-in-Picture (PIP) mode<sup>10</sup>       |
+| <kbd>Space</kbd>                   | Play or pause the Short<sup>11</sup>                    |
 | <kbd>.</kbd>                       | Go to the Watch Later playlist<sup>8</sup>              |
 | <kbd>Ctrl</kbd> + <kbd>.</kbd>     | Go to the Watch Later playlist in a new tab<sup>8</sup> |
 
@@ -205,7 +206,8 @@ If, due to a mistake, the table below isn't working as expected, go to the [`lib
 <sub>7: The extension logo appears right next to YouTube's when the extension is enabled.</sub> \
 <sub>8: Once in the Watch Later playlist page, press <kbd>.</kbd> again to play the videos.</sub> \
 <sub>9: To unsubscribe, press it once to open YouTube's "Unsubscribe from ...?" dialog, and then again to confirm it.</sub> \
-<sub>10: Not available on Firefox, which doesn't implement the Picture-in-Picture API &mdash; use Firefox's own Picture-in-Picture button instead.</sub>
+<sub>10: Not available on Firefox, which doesn't implement the Picture-in-Picture API &mdash; use Firefox's own Picture-in-Picture button instead.</sub> \
+<sub>11: Only on Shorts, where YouTube's own <kbd>Space</kbd> doesn't play or pause the video (only its <kbd>k</kbd> does). On regular videos, <kbd>Space</kbd> is YouTube's.</sub>
 
 Some of these shortcuts (subscribing, and adding to Watch Later) rely on YouTube's labels being in English, since nothing else tells those menu items apart.
 
