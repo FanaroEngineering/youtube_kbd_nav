@@ -62,6 +62,8 @@ class UrlHandler {
 
   static bool isVideo(String url) => _path(url) == '/watch';
 
+  static bool isShorts(String url) => _path(url).startsWith('/shorts/');
+
   static bool isPlaylist(String url) => _path(url) == '/playlist';
 
   static bool isWatchLater(String url) =>

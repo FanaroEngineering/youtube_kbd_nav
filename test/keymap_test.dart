@@ -16,7 +16,7 @@ void main() {
       (keymap ?? defaults).match(pressed, isMac: isMac)?.command;
 
   group('Defaults |', () {
-    test('Same shortcuts as before they could be customized, but u', () {
+    test('The default shortcuts', () {
       final Map<Shortcut, Command> previous = <Shortcut, Command>{
         const Shortcut('/', ctrl: true): Command.toggleExtension,
         const Shortcut('z'): Command.nextThumbnail,
@@ -38,6 +38,8 @@ void main() {
         const Shortcut('='): Command.videoChannel,
         const Shortcut(r'\'): Command.playerFocus,
         const Shortcut('w'): Command.pictureInPicture,
+        // New ones.
+        const Shortcut(' '): Command.shortsPlayback,
       };
 
       previous.forEach((Shortcut shortcut, Command command) {

@@ -4,7 +4,8 @@ enum CommandGroup {
   general('General'),
   thumbnails('Thumbnails'),
   pages('Pages'),
-  videoPage('Video page');
+  videoPage('Video page'),
+  shorts('Shorts');
 
   final String label;
 
@@ -132,6 +133,13 @@ enum Command {
     'Toggle Picture-in-Picture',
     CommandGroup.videoPage,
     Shortcut('w'),
+  ),
+
+  shortsPlayback(
+    'shorts-playback',
+    'Play or pause the Short',
+    CommandGroup.shorts,
+    Shortcut(' '),
   );
 
   /// How it's identified in the settings, which outlive renames.

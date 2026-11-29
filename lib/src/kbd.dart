@@ -9,6 +9,7 @@ import 'components/logo.dart' show Logo;
 import 'components/player.dart' show Player;
 import 'components/player_focus_lock.dart' show PlayerFocusLock;
 import 'components/playlist.dart' show Playlist;
+import 'components/shorts.dart' show Shorts;
 import 'components/thumbnails.dart' show Thumbnails;
 import 'components/url_handler.dart' show UrlHandler;
 import 'components/video_buttons.dart' show VideoButtons;
@@ -29,6 +30,7 @@ class Kbd {
     isActive: () => _onSwitch && _isVideo,
   );
   final Playlist _playlist = Playlist();
+  final Shorts _shorts = Shorts();
   final Logo _logo = const Logo();
   bool _onSwitch = true;
 
@@ -167,6 +169,8 @@ class Kbd {
         _togglePlayerFocus();
       case Command.pictureInPicture:
         if (_isVideo) await _player.togglePip();
+      case Command.shortsPlayback:
+        if (_isShorts) _shorts.togglePlayback();
     }
   }
 
@@ -180,6 +184,8 @@ class Kbd {
   }
 
   bool get _isVideo => UrlHandler.isVideo(_url);
+
+  bool get _isShorts => UrlHandler.isShorts(_url);
 
   /// Navigates to [url], or opens it on a new tab.
   void _navigate(String? url, {required bool inNewTab}) {

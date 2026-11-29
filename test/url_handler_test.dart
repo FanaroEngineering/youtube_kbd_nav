@@ -75,6 +75,20 @@ void main() {
     test('Video Page', () {
       expect(UrlHandler.isVideo('https://www.youtube.com/watch?v=code'), true);
       expect(UrlHandler.isVideo('https://www.youtube.com/'), false);
+      expect(UrlHandler.isVideo('https://www.youtube.com/shorts/code'), false);
+    });
+
+    test('Shorts', () {
+      expect(UrlHandler.isShorts('https://www.youtube.com/shorts/code'), true);
+      expect(
+        UrlHandler.isShorts('https://www.youtube.com/watch?v=code'),
+        false,
+      );
+      // A channel's Shorts tab.
+      expect(
+        UrlHandler.isShorts('https://www.youtube.com/@handle/shorts'),
+        false,
+      );
     });
 
     test('Watch Later Playlist', () {
