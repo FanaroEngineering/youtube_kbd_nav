@@ -28,7 +28,6 @@ class "youtube_kbd_nav::src::components::player.dart::Player" {
   -Document _document
   -HTMLElement? _playerDiv
   -HTMLVideoElement? _video
-  -bool _pipSupported
   +bool exists
   +bool hasFocus
   -bool _contains()
@@ -70,13 +69,43 @@ class "youtube_kbd_nav::src::components::playlist.dart::Playlist" {
 
 "youtube_kbd_nav::src::components::playlist.dart::Playlist" o-- "web::Document"
 
+interface "youtube_kbd_nav::src::components::video_actions.dart::VideoActions" {
+  +String? channelLink
+  +void like()
+  +void dislike()
+  +Future<void> toggleSubscription()
+  +Future<void> addToWatchLater()
+  +Future<void> commentBoxFocus()
+  +Future<void> toggleDescription()
+}
+
 class "youtube_kbd_nav::src::components::shorts.dart::Shorts" {
+  {static} -String _expanded
+  {static} -String _commentsPanel
+  {static} -String _descriptionPanel
   -Document _document
+  -Popups _popups
+  -Element? _player
+  -Element? _reel
   -HTMLVideoElement? _video
+  -Element? _moreActionsButton
+  +String? channelLink
+  -Element? _panel()
+  -bool _isExpanded()
   +void togglePlayback()
+  +Future<void> togglePip()
+  +void like()
+  +void dislike()
+  +Future<void> toggleSubscription()
+  +Future<void> addToWatchLater()
+  +Future<void> commentBoxFocus()
+  +Future<void> toggleDescription()
 }
 
 "youtube_kbd_nav::src::components::shorts.dart::Shorts" o-- "web::Document"
+"youtube_kbd_nav::src::components::shorts.dart::Shorts" ..> "youtube_kbd_nav::src::utils::popups.dart::Popups"
+"youtube_kbd_nav::src::components::video_actions.dart::VideoActions" <|.. "youtube_kbd_nav::src::components::shorts.dart::Shorts"
+"youtube_kbd_nav::src::components::video_actions.dart::VideoActions" <|.. "youtube_kbd_nav::src::components::video_buttons.dart::VideoButtons"
 
 class "youtube_kbd_nav::src::components::thumbnails.dart::Thumbnails" {
   {static} -String _selectedAttribute
@@ -131,15 +160,14 @@ class "youtube_kbd_nav::src::components::video_buttons.dart::VideoButtons" {
   -Popups _popups
   -Element _watchPage
   -Element _metadata
-  -Element? _unsubscribeConfirmation
   +String? channelLink
   +void like()
   +void dislike()
   +Future<void> toggleSubscription()
   +Future<void> addToWatchLater()
   +void notificationPopUp()
-  +void commentBoxFocus()
-  +void toggleDescription()
+  +Future<void> commentBoxFocus()
+  +Future<void> toggleDescription()
 }
 
 "youtube_kbd_nav::src::components::video_buttons.dart::VideoButtons" o-- "web::Document"
@@ -160,6 +188,7 @@ class "youtube_kbd_nav::src::kbd.dart::Kbd" {
   -bool _isTyping
   -bool _isVideo
   -bool _isShorts
+  -VideoActions? _videoActions
   -void _initialLogo()
   -void _loadShortcuts()
   -void _toggleExtension()
@@ -305,6 +334,7 @@ class "youtube_kbd_nav::src::utils::popups.dart::Popups" {
   +List<Element> openPopups
   +Element? findInOpenPopups()
   +Element? findItem()
+  +Element? unsubscribeConfirmation
   +Future<bool> clickItem()
 }
 
