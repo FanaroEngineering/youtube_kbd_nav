@@ -212,6 +212,42 @@ void main() {
     });
   });
 
+  group('The new layout |', () {
+    setUp(() {
+      // Instead of the other layout's.
+      find('ytd-page-manager').parentElement!.remove();
+      mount(
+        shortsPageHtml.replaceAll(
+          'ytd-reel-video-renderer',
+          'ytd-reel-video-renderer-cow',
+        ),
+      );
+    });
+
+    test('The same buttons and channel', () async {
+      final int Function() likes = countClicks(
+        find('reel-action-bar-view-model like-button-view-model button'),
+      );
+      final int Function() subscribes = countClicks(
+        find('button[aria-label="Subscribe"]'),
+      );
+      rendersPopupOnClick(
+        find('button[aria-label="More actions"]'),
+        sheetMenu(<String>['Description', 'Save to playlist']),
+      );
+      final List<String> clicked = recordMenuClicks();
+
+      shorts.like();
+      await shorts.toggleSubscription();
+      await shorts.toggleDescription();
+
+      expect(likes(), 1);
+      expect(subscribes(), 1);
+      expect(clicked, equals(<String>['Description']));
+      expect(shorts.channelLink, endsWith('/@shortsChannel/shorts'));
+    });
+  });
+
   test('Nothing breaks without a Short', () async {
     find('ytd-shorts').remove();
     final List<String> clicked = recordMenuClicks();

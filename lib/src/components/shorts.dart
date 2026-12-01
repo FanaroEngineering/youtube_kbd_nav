@@ -25,6 +25,11 @@ import 'video_actions.dart' show VideoActions;
 /// telling the buttons and menu items apart.
 @immutable
 class Shorts implements VideoActions {
+  /// Finds a Short, with its player, controls and buttons: YouTube has been
+  /// trying out a new version of it (`-cow`), with its controls on top.
+  static const String shortSelectors =
+      'ytd-reel-video-renderer, ytd-reel-video-renderer-cow';
+
   static const String _expanded = 'ENGAGEMENT_PANEL_VISIBILITY_EXPANDED',
       _commentsPanel = 'engagement-panel-comments-section',
       _descriptionPanel = 'engagement-panel-structured-description';
@@ -41,7 +46,7 @@ class Shorts implements VideoActions {
   Element? get _player => _document.querySelector('#shorts-player');
 
   /// The Short's overlay, with its buttons and channel.
-  Element? get _reel => _player?.closest('ytd-reel-video-renderer');
+  Element? get _reel => _player?.closest(shortSelectors);
 
   HTMLVideoElement? get _video =>
       _player?.querySelector('video') as HTMLVideoElement?;
@@ -87,7 +92,7 @@ class Shorts implements VideoActions {
   @override
   void like() => _reel?.querySelector('like-button-view-model button')?.click();
 
-  /// YouTube doesn't currently show a dislike button on Shorts, though.
+  /// YouTube doesn't always show a dislike button on Shorts, though.
   @override
   void dislike() =>
       _reel?.querySelector('dislike-button-view-model button')?.click();
