@@ -1,7 +1,7 @@
 ## 1.4.0
 
 - On Shorts, the player now keeps the focus too, like on video pages: clicking the Short's controls (e.g. its progress bar or volume) or its buttons (e.g. like) gives the focus back to the player, so that, e.g., <kbd>Space</kbd> pauses the Short instead of pressing like again. <kbd>\\</kbd> releases and restores it there too.
-    - Its decoration is at the top of the Short, since its channel and progress bar are at the bottom.
+    - Its decoration is a thicker line at the top of the Short, since its channel and progress bar are at the bottom.
     - The focus also comes back after moving to the next Short, while YouTube hides the player for a moment.
 - <kbd>Space</kbd> no longer also scrolls down to the next Short, e.g. with the focus on the Short's progress bar.
 - The Shorts shortcuts (e.g. like, subscribe or the description) work again on YouTube's new layout of Shorts, with their controls at the top.
