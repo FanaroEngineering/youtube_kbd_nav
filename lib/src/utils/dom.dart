@@ -25,9 +25,29 @@ extension ElementQueries on Element {
 
   /// Whether the user can type into the element, e.g. the search box or a
   /// comment box.
+  ///
+  /// Inputs that can't be typed into (e.g. sliders, like the volume of
+  /// Shorts, or checkboxes) don't count.
   bool get isTextField {
-    const List<String> fieldTags = <String>['INPUT', 'TEXTAREA', 'SELECT'];
-    return fieldTags.contains(tagName.toUpperCase()) ||
+    const List<String> fieldTags = <String>['TEXTAREA', 'SELECT'];
+    const List<String> untypedInputTypes = <String>[
+      'button',
+      'checkbox',
+      'color',
+      'file',
+      'hidden',
+      'image',
+      'radio',
+      'range',
+      'reset',
+      'submit',
+    ];
+    final String tag = tagName.toUpperCase();
+    if (tag == 'INPUT') {
+      final String type = (getAttribute('type') ?? 'text').toLowerCase();
+      return !untypedInputTypes.contains(type);
+    }
+    return fieldTags.contains(tag) ||
         closest('[contenteditable]:not([contenteditable="false"])') != null;
   }
 
