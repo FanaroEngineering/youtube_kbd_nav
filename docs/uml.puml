@@ -30,6 +30,7 @@ class "youtube_kbd_nav::src::components::player.dart::Player" {
   -HTMLVideoElement? _video
   +bool exists
   +bool hasFocus
+  +bool isFocused
   -bool _contains()
   +Future<void> togglePip()
   +void focus()
