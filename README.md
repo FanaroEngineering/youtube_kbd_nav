@@ -296,15 +296,16 @@ Basically, [a JS browser extension consists of very few specific JS files][mdn_e
    - For example, in Powershell:
 
      ```ps1
+     $version = (Get-Content -Raw "web/manifest.json" | ConvertFrom-Json).version
      $compress = @{
          Path = "build/*"
          CompressionLevel = "Fastest"
-         DestinationPath = "build/build.zip"
+         DestinationPath = "build/build_$version.zip"
      }
      Compress-Archive @compress
      ```
 
-The scripts that do all of that are in the [`tool`][tool_folder] folder &mdash; `tool/build.sh` or `tool/build.ps1` &mdash; and output both the `build` folder (which you can load unpacked into the browser) and `build/build.zip`.
+The scripts that do all of that are in the [`tool`][tool_folder] folder &mdash; `tool/build.sh` or `tool/build.ps1` &mdash; and output both the `build` folder (which you can load unpacked into the browser) and a zip named after the extension's version in `web/manifest.json`, e.g. `build/build_1.3.2.zip`.
 
 [dart2js_docs]: https://dart.dev/tools/dart-compile#js
 [manifest_v3]: https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3
