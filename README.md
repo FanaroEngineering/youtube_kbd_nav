@@ -201,14 +201,14 @@ If, due to a mistake, the table below isn't working as expected, go to the [`lib
 <sub>2: Only works on a video page or a Short.</sub> \
 <sub>3: On video pages, the comment section needs to be loaded for this to work. On Shorts, it opens the comments first.</sub> \
 <sub>4: Since YouTube doesn't expose the channel's link when you're on a video page, this shortcut won't work on video pages.</sub> \
-<sub>5: On video pages, the player keeps the focus, so that YouTube's player shortcuts (e.g. <kbd>Space</kbd> or the arrows) always act on the video: whatever you click still works, but the focus then goes back to the player. Only <kbd>\\</kbd> takes the focus away from the player, until you press it again (or open another video). That includes the player's own controls (e.g. after clicking the progress bar, the arrows still change the volume). Text fields (e.g. the search or comment boxes), open menus and dialogs (including the player's settings), and the live chat keep the focus while you use them. The decoration at the bottom of the player shows whether it has the focus.</sub> \
+<sub>5: On video pages and Shorts, the player keeps the focus, so that YouTube's player shortcuts (e.g. <kbd>Space</kbd> or the arrows) always act on the video: whatever you click still works, but the focus then goes back to the player. Only <kbd>\\</kbd> takes the focus away from the player, until you press it again (or open another video). That includes the player's own controls (e.g. after clicking the progress bar, the arrows still change the volume) and, on Shorts, the buttons around it (e.g. after clicking like, <kbd>Space</kbd> pauses the Short instead of pressing like again). Text fields (e.g. the search or comment boxes), open menus and dialogs (including the player's settings), and the live chat keep the focus while you use them. The decoration at the bottom of the player (at its top on Shorts) shows whether it has the focus.</sub> \
 <sub>6: Adds the selected thumbnail or, if no thumbnail is selected and you're on a video page or a Short, the video itself.</sub> \
 <sub>7: The extension logo appears right next to YouTube's when the extension is enabled.</sub> \
 <sub>8: Once in the Watch Later playlist page, press <kbd>.</kbd> again to play the videos.</sub> \
 <sub>9: To unsubscribe, press it once to open YouTube's "Unsubscribe from ...?" dialog, and then again to confirm it.</sub> \
 <sub>10: Not available on Firefox, which doesn't implement the Picture-in-Picture API &mdash; use Firefox's own Picture-in-Picture button instead.</sub> \
 <sub>11: Only on Shorts, where YouTube's own <kbd>Space</kbd> doesn't play or pause the video (only its <kbd>k</kbd> does). On regular videos, <kbd>Space</kbd> is YouTube's.</sub> \
-<sub>12: YouTube doesn't currently have a dislike button on Shorts.</sub>
+<sub>12: YouTube doesn't always show a dislike button on Shorts.</sub>
 
 Some of these shortcuts (subscribing, adding to Watch Later and, on Shorts, the comments and the description) rely on YouTube's labels being in English, since nothing else tells those menu items apart.
 
