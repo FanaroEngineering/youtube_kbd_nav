@@ -1,4 +1,4 @@
-## Unreleased
+## 1.4.0
 
 - On Shorts, the player now keeps the focus too, like on video pages: clicking the Short's controls (e.g. its progress bar or volume) or its buttons (e.g. like) gives the focus back to the player, so that, e.g., <kbd>Space</kbd> pauses the Short instead of pressing like again. <kbd>\\</kbd> releases and restores it there too.
     - Its decoration is at the top of the Short, since its channel and progress bar are at the bottom.
