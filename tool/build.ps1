@@ -1,10 +1,15 @@
-# Builds the extension into `build/`, and packs it into `build/build.zip`,
-# ready to be uploaded to the extension stores.
+# Builds the extension into `build/`, and packs it into
+# `build/build_<version>.zip` (e.g. `build/build_1.3.2.zip`), ready to be
+# uploaded to the extension stores.
 $ErrorActionPreference = "Stop"
 
 Set-Location (Join-Path $PSScriptRoot "..")
 
 $path = "build"
+# The extension's version, as the stores see it.
+$version = (Get-Content -Raw "web/manifest.json" | ConvertFrom-Json).version
+If (!$version) { throw "Couldn't find the version in web/manifest.json" }
+$zip = "build/build_$version.zip"
 If (!(Test-Path $path)) {
   New-Item -ItemType Directory -Force -Path $path | Out-Null
 }
@@ -22,8 +27,8 @@ Copy-Item -Force -Path "assets/favicon.svg", "assets/favicon-16.png", "assets/fa
 $compress = @{
   Path             = "build/manifest.json", "build/content.dart.js", "build/options.html", "build/options.dart.js", "build/favicon.svg", "build/favicon-16.png", "build/favicon-32.png", "build/favicon.png"
   CompressionLevel = "Fastest"
-  DestinationPath  = "build/build.zip"
+  DestinationPath  = $zip
 }
 Compress-Archive -Force @compress
 
-Write-Output "Built build/ and build/build.zip"
+Write-Output "Built build/ and $zip"
