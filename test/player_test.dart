@@ -134,11 +134,11 @@ void main() {
 
     test('Decorated at its top', () {
       shorts.decorateFocusedPlayer();
-      expect(shortsPlayer.style.borderTop, '4px solid rgb(255, 140, 0)');
+      expect(shortsPlayer.style.borderTop, '2px solid rgb(255, 140, 0)');
       expect(shortsPlayer.style.borderBottom, '');
 
       shorts.decorateUnfocusedPlayer();
-      expect(shortsPlayer.style.borderTop, '4px solid rgb(72, 61, 139)');
+      expect(shortsPlayer.style.borderTop, '2px solid rgb(72, 61, 139)');
     });
 
     test("The decoration doesn't make the player taller than the Short", () {
@@ -174,15 +174,15 @@ void main() {
       shorts
         ..listenForOtherPlayerFocusEvents()
         ..focus();
-      expect(shortsPlayer.style.borderTop, '4px solid rgb(255, 140, 0)');
+      expect(shortsPlayer.style.borderTop, '2px solid rgb(255, 140, 0)');
 
       (find('#like') as HTMLElement).focus();
       await Future<void>.delayed(Duration.zero);
-      expect(shortsPlayer.style.borderTop, '4px solid rgb(255, 140, 0)');
+      expect(shortsPlayer.style.borderTop, '2px solid rgb(255, 140, 0)');
 
       (find('#elsewhere') as HTMLElement).focus();
       await Future<void>.delayed(Duration.zero);
-      expect(shortsPlayer.style.borderTop, '4px solid rgb(72, 61, 139)');
+      expect(shortsPlayer.style.borderTop, '2px solid rgb(72, 61, 139)');
     });
   });
 }

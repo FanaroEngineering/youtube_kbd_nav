@@ -80,7 +80,7 @@ class Player {
       _playerSelectors = '#shorts-player',
       _controlsAreaSelectors = Shorts.shortSelectors,
       _decoratedBorder = 'border-top',
-      _decorationWidth = '4px',
+      _decorationWidth = '2px',
       _isDecoratedInside = true;
 
   HTMLElement? get _playerDiv =>

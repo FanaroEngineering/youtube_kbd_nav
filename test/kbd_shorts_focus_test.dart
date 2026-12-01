@@ -17,8 +17,8 @@ import 'utils.dart';
 /// `Kbd` keeping the focus on the Short's player. In its own file, so that
 /// this `Kbd` doesn't share the test page with the other tests' `Kbd`s.
 void main() {
-  const String focused = '4px solid rgb(255, 140, 0)',
-      unfocused = '4px solid rgb(72, 61, 139)';
+  const String focused = '2px solid rgb(255, 140, 0)',
+      unfocused = '2px solid rgb(72, 61, 139)';
 
   Future<void> settle() =>
       Future<void>.delayed(const Duration(milliseconds: 400));
