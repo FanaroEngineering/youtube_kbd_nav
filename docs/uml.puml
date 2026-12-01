@@ -32,6 +32,8 @@ class "youtube_kbd_nav::src::components::player.dart::Player" {
   -String _playerSelectors
   -String? _controlsAreaSelectors
   -String _decoratedBorder
+  -String _decorationWidth
+  -bool _isDecoratedInside
   -HTMLElement? _playerDiv
   -Element? _controlsArea
   -HTMLVideoElement? _video
