@@ -1,11 +1,10 @@
-import 'dart:async' show Future;
+import 'dart:async' show Future, Timer;
 import 'dart:js_interop' show FunctionToJSExportedDartFunction;
 
 import 'package:meta/meta.dart' show immutable;
 import 'package:web/web.dart'
     show
         Document,
-        Element,
         FocusEvent,
         FocusOptions,
         HTMLElement,
@@ -44,6 +43,13 @@ class Player {
   /// settings menu).
   bool get hasFocus => _contains(_document.activeElement);
 
+  /// Whether the focus is on the player itself, rather than on something
+  /// inside it.
+  bool get isFocused {
+    final HTMLElement? playerDiv = _playerDiv;
+    return playerDiv != null && _document.activeElement == playerDiv;
+  }
+
   bool _contains(Node? node) {
     final HTMLElement? playerDiv = _playerDiv;
     return playerDiv != null && node != null && playerDiv.contains(node);
@@ -79,6 +85,10 @@ class Player {
 
   /// `focusin` and `focusout` also bubble up from the player's own controls,
   /// and moving between those doesn't count as leaving the player.
+  ///
+  /// Leaving the player only shows once the focus has had a chance to come
+  /// back: `PlayerFocusLock` gives it back right after most clicks, and the
+  /// decoration would otherwise blink.
   void listenForOtherPlayerFocusEvents() {
     final HTMLElement? playerDiv = _playerDiv;
     if (playerDiv == null || playerDiv.hasAttribute(_listeningAttribute)) {
@@ -89,9 +99,8 @@ class Player {
       ..setAttribute(_listeningAttribute, '')
       ..addEventListener(
         'focusout',
-        ((FocusEvent event) {
-          final Element? newFocus = event.relatedTarget as Element?;
-          if (!_contains(newFocus)) decorateUnfocusedPlayer();
+        ((FocusEvent _) {
+          Timer.run(decoratePlayer);
         }).toJS,
       )
       ..addEventListener(

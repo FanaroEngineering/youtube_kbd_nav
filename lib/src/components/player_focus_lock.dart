@@ -3,7 +3,7 @@ import 'dart:js_interop'
     show BoolToJSBoolean, FunctionToJSExportedDartFunction, JSBoolean;
 
 import 'package:web/web.dart'
-    show Document, Element, Event, FocusEvent, document;
+    show Document, Element, Event, MouseEvent, document;
 
 import '../utils/annotations.dart' show VisibleForTesting;
 import '../utils/dom.dart';
@@ -14,18 +14,23 @@ import 'player.dart' show Player;
 /// whatever gets clicked on the page.
 ///
 /// Clicks still do their thing: the focus only goes back to the player
-/// afterwards. Only toggling the player's focus (<kbd>\\</kbd>) unlocks it.
+/// afterwards. That includes clicks on the player's own controls (e.g. its
+/// progress bar), which would otherwise keep the focus, and take the arrows
+/// over (e.g. to seek instead of changing the volume). Only toggling the
+/// player's focus (<kbd>\\</kbd>) unlocks it.
 ///
 /// The focus is left where it is, though, when it's on:
 ///
 /// - a text field (e.g. the search box or a comment box), to be able to type;
-/// - something inside the player (e.g. its settings menu);
-/// - an open menu or dialog (e.g. "Save to..."), until it's closed; or
+/// - one of the player's controls, when the keyboard moved it there (e.g.
+///   tabbing through them);
+/// - an open menu or dialog (e.g. "Save to...", or the player's settings),
+///   until it's closed; or
 /// - an embedded frame (e.g. the live chat).
 class PlayerFocusLock {
   static const String _popupsQuery =
       'ytd-popup-container, tp-yt-iron-dropdown, tp-yt-paper-dialog, '
-      '[role="dialog"]';
+      '[role="dialog"], [role="menu"]';
 
   /// Some clicks only do their thing after a while (e.g. closing a menu after
   /// an animation), so clicks also get a second, later, check.
@@ -55,19 +60,24 @@ class PlayerFocusLock {
     _document
       ..addEventListener('focusin', ((Event _) => _refocusSoon()).toJS, capture)
       // Clicking on something that can't be focused (e.g. some text) moves
-      // the focus to nowhere (the `body`).
+      // the focus to nowhere (the `body`), without any `focusin`.
+      //
+      // This also runs before the player's own `focusout` listener, which
+      // then finds the focus already back, instead of making the player's
+      // decoration blink (see `Player.listenForOtherPlayerFocusEvents`).
       ..addEventListener(
         'focusout',
-        ((FocusEvent event) {
-          if (event.relatedTarget == null) _refocusSoon();
-        }).toJS,
+        ((Event _) => _refocusSoon()).toJS,
         capture,
       )
       ..addEventListener(
         'click',
-        ((Event _) {
-          _refocusSoon();
-          Timer(_afterClickDelay, refocus);
+        ((MouseEvent event) {
+          // Clicks from the keyboard (e.g. Enter on a button) have no
+          // `detail`.
+          final bool byPointer = event.detail > 0;
+          _refocusSoon(afterClick: byPointer);
+          Timer(_afterClickDelay, () => refocus(afterClick: byPointer));
         }).toJS,
         capture,
       );
@@ -85,11 +95,19 @@ class PlayerFocusLock {
   }
 
   /// Lets whatever moved the focus (e.g. a click) finish what it's doing.
-  void _refocusSoon() => Timer.run(refocus);
+  void _refocusSoon({bool afterClick = false}) =>
+      Timer.run(() => refocus(afterClick: afterClick));
 
   /// Moves the focus back to the player, if the lock applies.
-  void refocus() {
-    if (!isLocked || !_isActive() || !_player.exists || _player.hasFocus) {
+  ///
+  /// [afterClick] tells whether the mouse (or a finger) just clicked, in which
+  /// case the player's controls give the focus back too.
+  void refocus({bool afterClick = false}) {
+    if (!isLocked ||
+        !_isActive() ||
+        !_player.exists ||
+        _player.isFocused ||
+        (_player.hasFocus && !afterClick)) {
       return;
     }
     if (_focusShouldBeLeftAlone) return;
@@ -104,6 +122,7 @@ class PlayerFocusLock {
 
     return focused.isTextField ||
         focused.tagName.toUpperCase() == 'IFRAME' ||
-        focused.closest(_popupsQuery) != null;
+        // Closed menus can keep the focus, on something no longer shown.
+        (focused.closest(_popupsQuery) != null && focused.isRendered);
   }
 }

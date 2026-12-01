@@ -1,3 +1,4 @@
+import 'dart:async' show Future;
 import 'dart:js_interop' show NumToJSExtension;
 
 import 'package:test/test.dart' show expect, group, setUp, test;
@@ -40,7 +41,7 @@ void main() {
       expect(playerDiv.style.borderBottom, '0.5px solid rgb(255, 140, 0)');
     });
 
-    test('Focusing and blurring the player updates the decoration', () {
+    test('Focusing and blurring the player updates the decoration', () async {
       player
         ..listenForOtherPlayerFocusEvents()
         // Calling it again (e.g. on another page navigation) must not add
@@ -51,24 +52,36 @@ void main() {
       expect(playerDiv.style.borderBottom, '0.5px solid rgb(255, 140, 0)');
 
       playerDiv.blur();
+      // Not right away, in case the focus comes back (see the focus lock).
+      expect(playerDiv.style.borderBottom, '0.5px solid rgb(255, 140, 0)');
+      await Future<void>.delayed(Duration.zero);
       expect(playerDiv.style.borderBottom, '0.5px solid rgb(72, 61, 139)');
     });
   });
 
   group('Player Focus |', () {
-    test('Focus inside the player (e.g. its settings) counts as its own', () {
-      player.listenForOtherPlayerFocusEvents();
+    test(
+      'Focus inside the player (e.g. its settings) counts as its own',
+      () async {
+        player.listenForOtherPlayerFocusEvents();
 
-      (find('#settings') as HTMLElement).focus();
+        playerDiv.focus();
+        expect(player.isFocused, true);
 
-      expect(player.hasFocus, true);
-      expect(playerDiv.style.borderBottom, '0.5px solid rgb(255, 140, 0)');
+        (find('#settings') as HTMLElement).focus();
+        await Future<void>.delayed(Duration.zero);
 
-      player.blur();
+        expect(player.hasFocus, true);
+        expect(player.isFocused, false);
+        expect(playerDiv.style.borderBottom, '0.5px solid rgb(255, 140, 0)');
 
-      expect(player.hasFocus, false);
-      expect(playerDiv.style.borderBottom, '0.5px solid rgb(72, 61, 139)');
-    });
+        player.blur();
+        await Future<void>.delayed(Duration.zero);
+
+        expect(player.hasFocus, false);
+        expect(playerDiv.style.borderBottom, '0.5px solid rgb(72, 61, 139)');
+      },
+    );
 
     test('Focusing without scrolling to the player', () {
       final HTMLElement spacer = mount('<div style="height: 5000px"></div>');

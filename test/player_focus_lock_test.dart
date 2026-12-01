@@ -1,7 +1,24 @@
 import 'dart:async' show Future;
+import 'dart:js_interop'
+    show
+        FunctionToJSExportedDartFunction,
+        JSArray,
+        JSString,
+        ListToJSArray,
+        StringToJSString;
 
-import 'package:test/test.dart' show addTearDown, expect, group, setUp, test;
-import 'package:web/web.dart' show HTMLElement, document, window;
+import 'package:test/test.dart'
+    show addTearDown, contains, expect, group, isNot, setUp, test;
+import 'package:web/web.dart'
+    show
+        HTMLElement,
+        MouseEvent,
+        MouseEventInit,
+        MutationObserver,
+        MutationObserverInit,
+        MutationRecord,
+        document,
+        window;
 import 'package:youtube_kbd_nav/youtube_kbd_nav.dart'
     show Player, PlayerFocusLock;
 
@@ -18,11 +35,21 @@ void main() {
 
   HTMLElement element(String selectors) => find(selectors) as HTMLElement;
 
-  /// Focuses on and clicks [selectors], like the mouse would.
-  Future<void> clickOn(String selectors) async {
+  /// Focuses on and clicks [selectors], like the mouse would, or like the
+  /// keyboard would (e.g. <kbd>Enter</kbd> on a button) if [byKeyboard].
+  Future<void> clickOn(String selectors, {bool byKeyboard = false}) async {
     element(selectors)
       ..focus()
-      ..click();
+      ..dispatchEvent(
+        MouseEvent(
+          'click',
+          MouseEventInit(
+            bubbles: true,
+            cancelable: true,
+            detail: byKeyboard ? 0 : 1,
+          ),
+        ),
+      );
     await settle();
   }
 
@@ -59,6 +86,12 @@ void main() {
       expect(document.activeElement, playerDiv);
     });
 
+    test('after clicking on the player\'s controls', () async {
+      await clickOn('#progress-bar');
+
+      expect(document.activeElement, playerDiv);
+    });
+
     test('once a menu is closed', () async {
       await clickOn('#menu-item');
       expect(document.activeElement, find('#menu-item'));
@@ -66,6 +99,16 @@ void main() {
       element('tp-yt-iron-dropdown').setAttribute('hidden', '');
       document.body!.click();
       await settle();
+
+      expect(document.activeElement, playerDiv);
+    });
+
+    test('once the player\'s settings are closed', () async {
+      await clickOn('#quality');
+      expect(document.activeElement, find('#quality'));
+
+      element('.ytp-settings-menu').style.display = 'none';
+      await clickOn('#quality');
 
       expect(document.activeElement, playerDiv);
     });
@@ -94,8 +137,8 @@ void main() {
     for (final String selectors in <String>[
       '#search',
       '#comment-box',
-      '#settings',
       '#menu-item',
+      '#quality',
       '#live-chat',
     ]) {
       test('on $selectors', () async {
@@ -104,6 +147,18 @@ void main() {
         expect(document.activeElement, find(selectors));
       });
     }
+
+    test(
+      'on the player\'s controls, when the keyboard moved it there',
+      () async {
+        element('#settings').focus();
+        await settle();
+        expect(document.activeElement, find('#settings'));
+
+        await clickOn('#settings', byKeyboard: true);
+        expect(document.activeElement, find('#settings'));
+      },
+    );
 
     test('when locking it again while typing', () async {
       await clickOn('#search');
@@ -128,13 +183,62 @@ void main() {
       expect(document.activeElement, find('#like'));
     });
   });
+
+  group('The player\'s decoration |', () {
+    late List<String> styles;
+
+    setUp(() {
+      Player()
+        ..listenForOtherPlayerFocusEvents()
+        ..decoratePlayer();
+      // Each of the player's styles, including those too short-lived to be
+      // seen when checking afterwards.
+      styles = <String>[];
+      MutationObserver(
+        ((JSArray<MutationRecord> _, MutationObserver _) {
+          styles.add(playerDiv.style.borderBottom);
+        }).toJS,
+      ).observe(
+        playerDiv,
+        MutationObserverInit(
+          attributes: true,
+          attributeFilter: <JSString>['style'.toJS].toJS,
+        ),
+      );
+    });
+
+    test('Doesn\'t blink when the focus comes back', () async {
+      await clickOn('#like');
+      await clickOn('#progress-bar');
+      playerDiv.blur();
+      await settle();
+
+      expect(styles, isNot(contains(unfocusedStyle)));
+      expect(playerDiv.style.borderBottom, focusedStyle);
+    });
+
+    test('Shows when the focus stays away', () async {
+      await clickOn('#search');
+
+      expect(playerDiv.style.borderBottom, unfocusedStyle);
+    });
+  });
 }
+
+const String focusedStyle = '0.5px solid rgb(255, 140, 0)',
+    unfocusedStyle = '0.5px solid rgb(72, 61, 139)';
 
 const String pageHtml = '''
   <input id="search" name="search_query">
   <div id="movie_player" tabindex="-1">
     <video></video>
+    <div id="progress-bar" role="slider" tabindex="0"></div>
     <button id="settings">⚙</button>
+    <div class="ytp-popup ytp-settings-menu">
+      <div class="ytp-panel-menu" role="menu">
+        <div id="quality" class="ytp-menuitem" role="menuitem" tabindex="0">Quality</div>
+      </div>
+    </div>
   </div>
   <button id="like">Like</button>
   <iframe id="live-chat"></iframe>
