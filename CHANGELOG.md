@@ -1,4 +1,4 @@
-## Unreleased
+## 1.3.2
 
 - Clicking the player's own controls (e.g. its progress bar or its buttons) now gives the focus back to the player too, so that, e.g., the up and down arrows keep changing the volume instead of moving the progress bar. The player's settings menu still keeps the focus while it's open, and so do its controls when reached with the keyboard (e.g. <kbd>Tab</kbd>).
 - The decoration at the bottom of the player no longer blinks when the focus goes back to the player.
