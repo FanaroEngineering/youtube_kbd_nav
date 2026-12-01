@@ -53,6 +53,19 @@ void main() {
     await settle();
   }
 
+  /// Hides [player] for a moment, like YouTube does while moving to the next
+  /// Short, which also takes the focus away from it.
+  Future<void> hideForAMoment(HTMLElement player) async {
+    player
+      ..style.visibility = 'hidden'
+      ..blur();
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+    expect(document.activeElement == player, false, reason: 'still hidden');
+
+    player.style.visibility = '';
+    await settle();
+  }
+
   setUp(() {
     mount(pageHtml);
     playerDiv = element('#movie_player');
@@ -109,6 +122,12 @@ void main() {
 
       element('.ytp-settings-menu').style.display = 'none';
       await clickOn('#quality');
+
+      expect(document.activeElement, playerDiv);
+    });
+
+    test('once the player is shown again', () async {
+      await hideForAMoment(playerDiv);
 
       expect(document.activeElement, playerDiv);
     });
@@ -217,13 +236,74 @@ void main() {
       expect(playerDiv.style.borderBottom, focusedStyle);
     });
 
+    test("Doesn't blink while the player is hidden for a moment", () async {
+      await hideForAMoment(playerDiv);
+
+      expect(styles, isNot(contains(unfocusedStyle)));
+      expect(playerDiv.style.borderBottom, focusedStyle);
+    });
+
     test('Shows when the focus stays away', () async {
       await clickOn('#search');
 
       expect(playerDiv.style.borderBottom, unfocusedStyle);
     });
   });
+
+  group('On Shorts |', () {
+    late HTMLElement shortsPlayer;
+
+    setUp(() {
+      // Only the Shorts' lock applies.
+      isVideoPage = false;
+      mount(shortHtml);
+      shortsPlayer = element('#shorts-player');
+      bool isCurrentTest = true;
+      addTearDown(() => isCurrentTest = false);
+      PlayerFocusLock(
+        player: Player.shorts(),
+        isActive: () => isCurrentTest,
+      ).listen();
+      shortsPlayer.focus();
+    });
+
+    test("Gives the focus back after clicking on the Short's controls and "
+        'buttons, which are around the player', () async {
+      for (final String selectors in <String>[
+        '#shorts-progress-bar',
+        '#shorts-like',
+        '#like',
+      ]) {
+        await clickOn(selectors);
+        expect(document.activeElement, shortsPlayer, reason: selectors);
+      }
+    });
+
+    test('Leaves it on them when the keyboard moved it there', () async {
+      element('#shorts-like').focus();
+      await settle();
+
+      expect(document.activeElement, find('#shorts-like'));
+    });
+
+    test('Gives it back once the player is shown again, e.g. after moving to '
+        'the next Short', () async {
+      await hideForAMoment(shortsPlayer);
+
+      expect(document.activeElement, shortsPlayer);
+    });
+  });
 }
+
+const String shortHtml = '''
+  <ytd-reel-video-renderer-cow>
+    <div id="shorts-player" tabindex="-1"><video></video></div>
+    <div id="shorts-progress-bar" role="slider" tabindex="0"></div>
+    <reel-action-bar-view-model>
+      <like-button-view-model><button id="shorts-like">Like</button></like-button-view-model>
+    </reel-action-bar-view-model>
+  </ytd-reel-video-renderer-cow>
+''';
 
 const String focusedStyle = '0.5px solid rgb(255, 140, 0)',
     unfocusedStyle = '0.5px solid rgb(72, 61, 139)';

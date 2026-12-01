@@ -36,6 +36,13 @@ class PlayerFocusLock {
   /// an animation), so clicks also get a second, later, check.
   static const Duration _afterClickDelay = Duration(milliseconds: 300);
 
+  /// The player can't take the focus while YouTube hides it for a moment
+  /// (e.g. for about 200 ms while moving to the next Short, which is also
+  /// when the browser takes the focus away from it), so the lock keeps trying
+  /// for a while.
+  static const Duration _retryDelay = Duration(milliseconds: 100);
+  static const int _retries = 20;
+
   final Player _player;
   final Document _document;
   final bool Function() _isActive;
@@ -102,7 +109,10 @@ class PlayerFocusLock {
   ///
   /// [afterClick] tells whether the mouse (or a finger) just clicked, in which
   /// case the player's controls give the focus back too.
-  void refocus({bool afterClick = false}) {
+  void refocus({bool afterClick = false}) =>
+      _refocus(afterClick: afterClick, retries: _retries);
+
+  void _refocus({required bool afterClick, required int retries}) {
     if (!isLocked ||
         !_isActive() ||
         !_player.exists ||
@@ -114,6 +124,13 @@ class PlayerFocusLock {
 
     // Without scrolling, e.g. when clicking on a comment far below the video.
     _player.focus(scroll: false);
+
+    if (!_player.isFocused && retries > 0) {
+      Timer(
+        _retryDelay,
+        () => _refocus(afterClick: afterClick, retries: retries - 1),
+      );
+    }
   }
 
   bool get _focusShouldBeLeftAlone {

@@ -102,6 +102,16 @@ void main() {
       expect(document.activeElement == playerDiv, false);
     });
 
+    test('Is shown, unless YouTube hides it for a moment', () {
+      expect(player.isShown, true);
+
+      playerDiv.style.visibility = 'hidden';
+      expect(player.isShown, false);
+
+      playerDiv.style.visibility = '';
+      expect(player.isShown, true);
+    });
+
     test('Nothing breaks without a player', () {
       playerDiv.remove();
 
@@ -111,7 +121,68 @@ void main() {
         ..listenForOtherPlayerFocusEvents();
     });
   });
+
+  group('Shorts Player |', () {
+    late HTMLElement shortsPlayer;
+    late Player shorts;
+
+    setUp(() {
+      mount(shortHtml);
+      shortsPlayer = find('#shorts-player') as HTMLElement;
+      shorts = Player.shorts();
+    });
+
+    test('Decorated at its top', () {
+      shorts.decorateFocusedPlayer();
+      expect(shortsPlayer.style.borderTop, '0.5px solid rgb(255, 140, 0)');
+      expect(shortsPlayer.style.borderBottom, '');
+
+      shorts.decorateUnfocusedPlayer();
+      expect(shortsPlayer.style.borderTop, '0.5px solid rgb(72, 61, 139)');
+    });
+
+    test("The Short's controls and buttons count as its own", () {
+      shorts.focus();
+      expect(document.activeElement, shortsPlayer);
+      expect(shorts.isFocused, true);
+
+      for (final String selectors in <String>['#mute', '#like']) {
+        (find(selectors) as HTMLElement).focus();
+        expect(shorts.hasFocus, true, reason: selectors);
+        expect(shorts.isFocused, false, reason: selectors);
+      }
+
+      (find('#elsewhere') as HTMLElement).focus();
+      expect(shorts.hasFocus, false);
+    });
+
+    test("The decoration follows the focus around the Short", () async {
+      shorts
+        ..listenForOtherPlayerFocusEvents()
+        ..focus();
+      expect(shortsPlayer.style.borderTop, '0.5px solid rgb(255, 140, 0)');
+
+      (find('#like') as HTMLElement).focus();
+      await Future<void>.delayed(Duration.zero);
+      expect(shortsPlayer.style.borderTop, '0.5px solid rgb(255, 140, 0)');
+
+      (find('#elsewhere') as HTMLElement).focus();
+      await Future<void>.delayed(Duration.zero);
+      expect(shortsPlayer.style.borderTop, '0.5px solid rgb(72, 61, 139)');
+    });
+  });
 }
+
+const String shortHtml = '''
+  <ytd-reel-video-renderer-cow>
+    <div id="shorts-player" tabindex="-1"><video></video></div>
+    <ytd-shorts-player-controls><button id="mute">Mute</button></ytd-shorts-player-controls>
+    <reel-action-bar-view-model>
+      <like-button-view-model><button id="like">Like</button></like-button-view-model>
+    </reel-action-bar-view-model>
+  </ytd-reel-video-renderer-cow>
+  <button id="elsewhere">Elsewhere</button>
+''';
 
 const String videoPlayerHtml = '''
   <div id="movie_player" tabindex="-1">

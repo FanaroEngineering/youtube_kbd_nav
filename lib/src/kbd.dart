@@ -30,6 +30,11 @@ class Kbd {
     player: _player,
     isActive: () => _onSwitch && _isVideo,
   );
+  final Player _shortsPlayer = Player.shorts();
+  late final PlayerFocusLock _shortsFocusLock = PlayerFocusLock(
+    player: _shortsPlayer,
+    isActive: () => _onSwitch && _isShorts,
+  );
   final Playlist _playlist = Playlist();
   final Shorts _shorts = Shorts();
   final Logo _logo = const Logo();
@@ -74,6 +79,7 @@ class Kbd {
       ((KeyboardEvent event) => _handleKeyboardEvent(event)).toJS,
     );
     _focusLock.listen();
+    _shortsFocusLock.listen();
   }
 
   void _loadShortcuts(ShortcutStorage? storage) {
@@ -106,17 +112,23 @@ class Kbd {
       return;
     }
 
+    // Otherwise, e.g., Space with the focus on the Short's progress bar would
+    // also scroll down to the next Short.
+    if (command == Command.shortsPlayback && _isShorts) event.preventDefault();
+
     _run(command, inNewTab: match.inNewTab);
   }
 
   void _completeReset() {
     _resetThumbnails();
-    if (_isVideo) {
-      _player.listenForOtherPlayerFocusEvents();
+    final (Player, PlayerFocusLock)? playerFocus = _playerFocus;
+    if (playerFocus != null) {
+      final (Player player, PlayerFocusLock focusLock) = playerFocus;
+      player.listenForOtherPlayerFocusEvents();
       // A new video gets the focus, even if it had been released on the
       // previous one.
-      _focusLock.lockAndRefocus();
-      _player.decoratePlayer();
+      focusLock.lockAndRefocus();
+      player.decoratePlayer();
     }
   }
 
@@ -192,6 +204,13 @@ class Kbd {
 
   bool get _isShorts => UrlHandler.isShorts(_url);
 
+  /// The player on screen, on a video page or a Short, and its focus lock.
+  (Player, PlayerFocusLock)? get _playerFocus => _isVideo
+      ? (_player, _focusLock)
+      : _isShorts
+      ? (_shortsPlayer, _shortsFocusLock)
+      : null;
+
   /// The buttons of the video on screen, on a video page or a Short.
   VideoActions? get _videoActions => _isVideo
       ? _videoButtons
@@ -219,13 +238,21 @@ class Kbd {
 
   /// The only way of taking the focus away from the player (see
   /// [PlayerFocusLock]), and of giving it back.
+  ///
+  /// Elsewhere (e.g. with the miniplayer), it's the video page's player.
   void _togglePlayerFocus() {
-    if (_player.hasFocus) {
-      _focusLock.unlock();
-      _player.blur();
+    final (Player player, PlayerFocusLock focusLock) =
+        _playerFocus ?? (_player, _focusLock);
+    // Once released, the focus can go to, e.g., the Short's like button,
+    // which counts as one of the player's controls.
+    final bool hasFocus =
+        player.isFocused || (focusLock.isLocked && player.hasFocus);
+    if (hasFocus) {
+      focusLock.unlock();
+      player.blur();
     } else {
-      _focusLock.lock();
-      _player.focus();
+      focusLock.lock();
+      player.focus();
     }
   }
 
