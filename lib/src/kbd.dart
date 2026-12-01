@@ -252,7 +252,8 @@ class Kbd {
       player.blur();
     } else {
       focusLock.lock();
-      player.focus();
+      // A Short always fills the screen: there's nothing to scroll to.
+      player.focus(scroll: !_isShorts);
     }
   }
 

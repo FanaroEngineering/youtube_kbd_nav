@@ -134,11 +134,25 @@ void main() {
 
     test('Decorated at its top', () {
       shorts.decorateFocusedPlayer();
-      expect(shortsPlayer.style.borderTop, '0.5px solid rgb(255, 140, 0)');
+      expect(shortsPlayer.style.borderTop, '4px solid rgb(255, 140, 0)');
       expect(shortsPlayer.style.borderBottom, '');
 
       shorts.decorateUnfocusedPlayer();
-      expect(shortsPlayer.style.borderTop, '0.5px solid rgb(72, 61, 139)');
+      expect(shortsPlayer.style.borderTop, '4px solid rgb(72, 61, 139)');
+    });
+
+    test("The decoration doesn't make the player taller than the Short", () {
+      final HTMLElement playerContainer =
+          find('#player-container') as HTMLElement;
+      shorts
+        ..decorateFocusedPlayer()
+        ..focus();
+      expect(shortsPlayer.offsetHeight, playerContainer.clientHeight);
+      expect(
+        playerContainer.scrollTop,
+        0,
+        reason: 'scrolled to show the player whole, hiding the decoration',
+      );
     });
 
     test("The Short's controls and buttons count as its own", () {
@@ -160,22 +174,25 @@ void main() {
       shorts
         ..listenForOtherPlayerFocusEvents()
         ..focus();
-      expect(shortsPlayer.style.borderTop, '0.5px solid rgb(255, 140, 0)');
+      expect(shortsPlayer.style.borderTop, '4px solid rgb(255, 140, 0)');
 
       (find('#like') as HTMLElement).focus();
       await Future<void>.delayed(Duration.zero);
-      expect(shortsPlayer.style.borderTop, '0.5px solid rgb(255, 140, 0)');
+      expect(shortsPlayer.style.borderTop, '4px solid rgb(255, 140, 0)');
 
       (find('#elsewhere') as HTMLElement).focus();
       await Future<void>.delayed(Duration.zero);
-      expect(shortsPlayer.style.borderTop, '0.5px solid rgb(72, 61, 139)');
+      expect(shortsPlayer.style.borderTop, '4px solid rgb(72, 61, 139)');
     });
   });
 }
 
 const String shortHtml = '''
   <ytd-reel-video-renderer-cow>
-    <div id="shorts-player" tabindex="-1"><video></video></div>
+    <!-- Like YouTube's, which clips the player, with its rounded corners. -->
+    <div id="player-container" style="height: 300px; overflow: hidden">
+      <div id="shorts-player" tabindex="-1" style="height: 100%"><video></video></div>
+    </div>
     <ytd-shorts-player-controls><button id="mute">Mute</button></ytd-shorts-player-controls>
     <reel-action-bar-view-model>
       <like-button-view-model><button id="like">Like</button></like-button-view-model>

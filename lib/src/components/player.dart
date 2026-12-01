@@ -4,6 +4,7 @@ import 'dart:js_interop' show FunctionToJSExportedDartFunction;
 import 'package:meta/meta.dart' show immutable;
 import 'package:web/web.dart'
     show
+        CSSStyleDeclaration,
         Document,
         Element,
         FocusEvent,
@@ -50,22 +51,37 @@ class Player {
   /// The CSS property of the decoration, e.g. `border-bottom`.
   final String _decoratedBorder;
 
+  final String _decorationWidth;
+
+  /// Whether the decoration is drawn inside the player's box, rather than
+  /// adding to its size.
+  final bool _isDecoratedInside;
+
   /// The video page's player (`#movie_player`), whose controls are inside it,
   /// and which is decorated at its bottom.
   Player({@VisibleForTesting.document() Document? doc})
     : _document = doc ?? document,
       _playerSelectors = '#movie_player',
       _controlsAreaSelectors = null,
-      _decoratedBorder = 'border-bottom';
+      _decoratedBorder = 'border-bottom',
+      _decorationWidth = '0.5px',
+      _isDecoratedInside = false;
 
   /// The Shorts' player (`#shorts-player`), whose controls (e.g. its progress
   /// bar) and buttons (e.g. like) are around it, on the Short. It's decorated
   /// at its top, since the Short's channel and progress bar are at its bottom.
+  ///
+  /// Its decoration is thicker, since it would barely show along the Short's
+  /// rounded corners otherwise, and it's drawn inside the player's box: the
+  /// Short clips whatever goes past it, and would scroll its own box to show
+  /// the player whole (e.g. when it gets the focus), hiding the decoration.
   Player.shorts({@VisibleForTesting.document() Document? doc})
     : _document = doc ?? document,
       _playerSelectors = '#shorts-player',
       _controlsAreaSelectors = Shorts.shortSelectors,
-      _decoratedBorder = 'border-top';
+      _decoratedBorder = 'border-top',
+      _decorationWidth = '4px',
+      _isDecoratedInside = true;
 
   HTMLElement? get _playerDiv =>
       _document.querySelector(_playerSelectors) as HTMLElement?;
@@ -130,9 +146,12 @@ class Player {
   void decorateFocusedPlayer() => _decorate('#FF8C00 solid');
 
   void _decorate(String border) {
-    _playerDiv?.style
-      ?..setProperty(_decoratedBorder, border)
-      ..borderWidth = '0.5px';
+    final CSSStyleDeclaration? style = _playerDiv?.style;
+    if (style == null) return;
+    style
+      ..setProperty(_decoratedBorder, border)
+      ..borderWidth = _decorationWidth;
+    if (_isDecoratedInside) style.boxSizing = 'border-box';
   }
 
   /// Decorates the player according to whether it's currently focused.

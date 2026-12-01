@@ -17,8 +17,8 @@ import 'utils.dart';
 /// `Kbd` keeping the focus on the Short's player. In its own file, so that
 /// this `Kbd` doesn't share the test page with the other tests' `Kbd`s.
 void main() {
-  const String focused = '0.5px solid rgb(255, 140, 0)',
-      unfocused = '0.5px solid rgb(72, 61, 139)';
+  const String focused = '4px solid rgb(255, 140, 0)',
+      unfocused = '4px solid rgb(72, 61, 139)';
 
   Future<void> settle() =>
       Future<void>.delayed(const Duration(milliseconds: 400));
@@ -46,8 +46,15 @@ void main() {
     addTearDown(() => window.history.replaceState(null, '', testPageUrl));
     mount('''
       <ytd-reel-video-renderer-cow>
-        <!-- Muted, which browsers let play without the user doing anything. -->
-        <div id="shorts-player" tabindex="-1"><video muted></video></div>
+        <!-- Like YouTube's, which clips the player. -->
+        <div id="player-container" style="height: 300px; overflow: hidden">
+          <!-- Partly hides the player, which would get scrolled into view. -->
+          <div style="height: 100px"></div>
+          <!-- Muted, which browsers let play without the user doing anything. -->
+          <div id="shorts-player" tabindex="-1" style="height: 100%">
+            <video muted></video>
+          </div>
+        </div>
         <div id="progress-bar" role="slider" tabindex="0"></div>
         <reel-action-bar-view-model>
           <like-button-view-model><button id="like">Like</button></like-button-view-model>
@@ -88,5 +95,10 @@ void main() {
     press('\\');
     expect(document.activeElement, shortsPlayer, reason: 'focused again');
     expect(shortsPlayer.style.borderTop, focused);
+    expect(
+      find('#player-container').scrollTop,
+      0,
+      reason: 'scrolled to show the player whole, hiding the decoration',
+    );
   });
 }
