@@ -1,3 +1,8 @@
+## Unreleased
+
+- Clicking the player's own controls (e.g. its progress bar or its buttons) now gives the focus back to the player too, so that, e.g., the up and down arrows keep changing the volume instead of moving the progress bar. The player's settings menu still keeps the focus while it's open, and so do its controls when reached with the keyboard (e.g. <kbd>Tab</kbd>).
+- The decoration at the bottom of the player no longer blinks when the focus goes back to the player.
+
 ## 1.3.1
 
 - The extension's code now calls `chrome.storage.sync` by its full name, so that the Chrome Web Store's review can tell that the `storage` permission is used (it keeps your custom shortcuts). Nothing else changes.
