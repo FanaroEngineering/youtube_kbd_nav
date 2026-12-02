@@ -1,4 +1,4 @@
-## Unreleased
+## 1.5.0
 
 - Videos can now be kept from playing by themselves when you open them, with a new button in the player, next to YouTube's own Autoplay (a play icon, crossed out while autoplay is off), or in the options.
     - A video that starts by itself once opened (or its ad) gets paused right away, and plays once you start it (e.g. with <kbd>k</kbd>).
