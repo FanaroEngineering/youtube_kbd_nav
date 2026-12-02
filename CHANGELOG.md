@@ -1,7 +1,11 @@
 ## Unreleased
 
-- Cycling through the thumbnails is now <kbd>Shift</kbd> + <kbd>z</kbd> and <kbd>Shift</kbd> + <kbd>x</kbd>, instead of <kbd>z</kbd> and <kbd>x</kbd>, which other extensions use too.
-    - If you had given one of your own shortcuts to <kbd>Shift</kbd> + <kbd>z</kbd> or <kbd>Shift</kbd> + <kbd>x</kbd>, it keeps it, and the thumbnails' shortcut that would take it is turned off instead (you can give it another one in the options).
+- Some shortcuts now use <kbd>Shift</kbd>:
+    - Cycling through the thumbnails is now <kbd>Shift</kbd> + <kbd>z</kbd> and <kbd>Shift</kbd> + <kbd>x</kbd>, instead of <kbd>z</kbd> and <kbd>x</kbd>, which other extensions use too.
+    - Liking the video is now <kbd>Shift</kbd> + <kbd>v</kbd>, instead of <kbd>v</kbd>.
+    - Going to the video's channel is now <kbd>+</kbd> (<kbd>Shift</kbd> + <kbd>=</kbd> on most keyboards), instead of <kbd>=</kbd>.
+    - Picture-in-Picture is now <kbd>Shift</kbd> + <kbd>w</kbd>, instead of <kbd>w</kbd>.
+    - If you had given one of your own shortcuts to one of these, it keeps it, and the default shortcut that would take it is turned off instead (you can give that one another shortcut in the options).
 - The autoplay button now looks like the player's other buttons: a filled play icon, crossed out with a gap around the line. On Shorts, it no longer has a darker circle of its own, and shows a light one when hovered, like the buttons next to it.
 
 ## 1.5.0
