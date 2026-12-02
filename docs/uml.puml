@@ -8,6 +8,9 @@ class "youtube_kbd_nav::src::components::autoplay.dart::Autoplay" {
   {static} -String _shortsPlayer
   {static} -String _playIcon
   {static} -String _crossedOutIcon
+  {static} -String _gapId
+  {static} -String _shortsButtonStyle
+  {static} -String _shortsHoverColor
   {static} -String _shortsIconStyle
   {static} -int _haveFutureData
   {static} -Duration _openingTime
@@ -39,6 +42,7 @@ class "youtube_kbd_nav::src::components::autoplay.dart::Autoplay" {
   -Element? _controlsOf()
   -void _placeButton()
   -HTMLElement _newButton()
+  -void _hover()
   -Element _icon()
   -void _updateButton()
 }
