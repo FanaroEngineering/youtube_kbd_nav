@@ -2,9 +2,12 @@ import 'dart:async' show Completer, Future;
 import 'dart:convert' show jsonDecode, jsonEncode;
 import 'dart:js_interop'
     show
+        BoolToJSBoolean,
         FunctionToJSExportedDartFunction,
         JS,
         JSAny,
+        JSBoolean,
+        JSBooleanToBool,
         NullableObjectUtilExtension,
         JSFunction,
         JSObject,
@@ -13,30 +16,38 @@ import 'dart:js_interop'
         StringToJSString;
 import 'dart:js_interop_unsafe' show JSObjectUnsafeUtilExtension;
 
-import 'keymap.dart' show Keymap;
+import '../shortcuts/keymap.dart' show Keymap;
 
-/// Where the user's shortcuts are kept.
-abstract interface class ShortcutStorage {
-  Future<Keymap> load();
+/// Where one of the user's settings is kept, e.g. their shortcuts.
+abstract interface class SettingStorage<T> {
+  Future<T> load();
 
-  Future<void> save(Keymap keymap);
+  Future<void> save(T value);
 
-  /// Calls [listener] whenever the shortcuts change, e.g. from the options
+  /// Calls [listener] whenever the setting changes, e.g. from the options
   /// page, or on another device.
-  void onChange(void Function(Keymap keymap) listener);
+  void onChange(void Function(T value) listener);
 }
 
-class ShortcutStorageException implements Exception {
+/// Where the user's shortcuts are kept.
+typedef ShortcutStorage = SettingStorage<Keymap>;
+
+/// Where it's kept whether videos play by themselves when they're opened, as
+/// they do on YouTube.
+typedef AutoplayStorage = SettingStorage<bool>;
+
+class SettingStorageException implements Exception {
   final String message;
 
-  const ShortcutStorageException(this.message);
+  const SettingStorageException(this.message);
 
   @override
-  String toString() => 'ShortcutStorageException: $message';
+  String toString() => 'SettingStorageException: $message';
 }
 
 /// The browser's synced extension storage (`chrome.storage.sync`), which
-/// follows the user across their devices.
+/// follows the user across their devices, with each setting under its own
+/// key.
 ///
 /// Uses callbacks rather than promises, which work the same in Chrome and
 /// Firefox.
@@ -45,25 +56,45 @@ class ShortcutStorageException implements Exception {
 /// `chrome.storage.sync.get`), so that the compiled code spells them out: the
 /// Chrome Web Store's review looks for them to tell whether the `storage`
 /// permission is used.
-class ChromeShortcutStorage implements ShortcutStorage {
-  static const String _storageKey = 'shortcuts';
+class ChromeSettingStorage<T> implements SettingStorage<T> {
+  final String _key;
 
-  const ChromeShortcutStorage._();
+  /// Turns what's stored into the setting, which is its default when nothing
+  /// (or something broken) is stored.
+  final T Function(JSAny? stored) _decode;
 
-  /// The extension's storage, or `null` outside of the extension (e.g. in
+  final JSAny Function(T value) _encode;
+
+  const ChromeSettingStorage._(this._key, this._decode, this._encode);
+
+  /// The user's shortcuts, or `null` outside of the extension (e.g. in
   /// tests), where there's no `chrome.storage`.
-  static ChromeShortcutStorage? available() {
+  static ChromeSettingStorage<Keymap>? shortcuts() => _isAvailable
+      ? const ChromeSettingStorage<Keymap>._(
+          'shortcuts',
+          _keymapFrom,
+          _keymapToJs,
+        )
+      : null;
+
+  /// Whether videos play by themselves when they're opened, or `null` outside
+  /// of the extension.
+  static ChromeSettingStorage<bool>? autoplay() => _isAvailable
+      ? const ChromeSettingStorage<bool>._(
+          'autoplay',
+          _autoplayFrom,
+          _autoplayToJs,
+        )
+      : null;
+
+  static bool get _isAvailable {
     final JSAny? chrome = _chrome;
-    if (chrome == null || !chrome.isA<JSObject>()) return null;
+    if (chrome == null || !chrome.isA<JSObject>()) return false;
 
     final JSAny? storage = _chromeStorage;
-    if (storage == null ||
-        !storage.isA<JSObject>() ||
-        !(storage as JSObject).has('sync')) {
-      return null;
-    }
-
-    return const ChromeShortcutStorage._();
+    return storage != null &&
+        storage.isA<JSObject>() &&
+        (storage as JSObject).has('sync');
   }
 
   /// The error of the last call, if it failed.
@@ -79,16 +110,16 @@ class ChromeShortcutStorage implements ShortcutStorage {
   }
 
   @override
-  Future<Keymap> load() {
-    final Completer<Keymap> completer = Completer<Keymap>();
+  Future<T> load() {
+    final Completer<T> completer = Completer<T>();
     _getSynced(
-      _storageKey.toJS,
+      _key.toJS,
       ((JSObject items) {
         final String? error = _lastError;
         if (error != null) {
-          completer.completeError(ShortcutStorageException(error));
+          completer.completeError(SettingStorageException(error));
         } else {
-          completer.complete(_keymapFrom(items[_storageKey]));
+          completer.complete(_decode(items[_key]));
         }
       }).toJS,
     );
@@ -96,16 +127,15 @@ class ChromeShortcutStorage implements ShortcutStorage {
   }
 
   @override
-  Future<void> save(Keymap keymap) {
+  Future<void> save(T value) {
     final Completer<void> completer = Completer<void>();
-    final JSObject items = JSObject()
-      ..[_storageKey] = jsonEncode(keymap.toJson()).toJS;
+    final JSObject items = JSObject()..[_key] = _encode(value);
     _setSynced(
       items,
       (() {
         final String? error = _lastError;
         if (error != null) {
-          completer.completeError(ShortcutStorageException(error));
+          completer.completeError(SettingStorageException(error));
         } else {
           completer.complete();
         }
@@ -115,11 +145,11 @@ class ChromeShortcutStorage implements ShortcutStorage {
   }
 
   @override
-  void onChange(void Function(Keymap keymap) listener) => _onStorageChanged(
+  void onChange(void Function(T value) listener) => _onStorageChanged(
     ((JSObject changes, JSString area) {
-      if (area.toDart != 'sync' || !changes.has(_storageKey)) return;
-      final JSObject change = changes[_storageKey]! as JSObject;
-      listener(_keymapFrom(change['newValue']));
+      if (area.toDart != 'sync' || !changes.has(_key)) return;
+      final JSObject change = changes[_key]! as JSObject;
+      listener(_decode(change['newValue']));
     }).toJS,
   );
 
@@ -133,6 +163,16 @@ class ChromeShortcutStorage implements ShortcutStorage {
       return Keymap.defaults();
     }
   }
+
+  static JSAny _keymapToJs(Keymap keymap) => jsonEncode(keymap.toJson()).toJS;
+
+  /// Videos play by themselves, as on YouTube, unless turned off.
+  static bool _autoplayFrom(JSAny? stored) =>
+      stored == null ||
+      !stored.isA<JSBoolean>() ||
+      (stored as JSBoolean).toDart;
+
+  static JSAny _autoplayToJs(bool autoplay) => autoplay.toJS;
 }
 
 @JS('chrome')

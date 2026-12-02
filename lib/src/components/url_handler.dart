@@ -62,6 +62,11 @@ class UrlHandler {
 
   static bool isVideo(String url) => _path(url) == '/watch';
 
+  /// The ID of the video of a video page (e.g. `dQw4w9WgXcQ` for
+  /// `/watch?v=dQw4w9WgXcQ`), or `null` on other pages.
+  static String? videoId(String url) =>
+      isVideo(url) ? Uri.tryParse(url)?.queryParameters['v'] : null;
+
   static bool isShorts(String url) => _path(url).startsWith('/shorts/');
 
   static bool isPlaylist(String url) => _path(url) == '/playlist';

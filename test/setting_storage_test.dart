@@ -1,6 +1,7 @@
 import 'dart:convert' show jsonDecode;
 import 'dart:js_interop'
     show
+        BoolToJSBoolean,
         FunctionToJSExportedDartFunction,
         JSAny,
         JSFunction,
@@ -26,11 +27,11 @@ import 'package:test/test.dart'
         throwsA;
 import 'package:youtube_kbd_nav/youtube_kbd_nav.dart'
     show
-        ChromeShortcutStorage,
+        ChromeSettingStorage,
         Command,
         Keymap,
         Shortcut,
-        ShortcutStorageException;
+        SettingStorageException;
 
 /// A stand-in for the browser's `chrome` object, with only what
 /// `chrome.storage.sync` needs.
@@ -53,10 +54,11 @@ class FakeChrome {
         _call(callback, items);
       }).toJS
       ..['set'] = ((JSObject items, JSFunction callback) {
-        final JSAny? newValue = items['shortcuts'];
-        _data['shortcuts'] = newValue;
+        final String key = items.has('shortcuts') ? 'shortcuts' : 'autoplay';
+        final JSAny? newValue = items[key];
+        _data[key] = newValue;
         _call(callback);
-        notify('sync', newValue);
+        notify('sync', newValue, key: key);
       }).toJS;
     chrome
       ..['storage'] = (JSObject()
@@ -68,9 +70,9 @@ class FakeChrome {
       ..['runtime'] = JSObject();
   }
 
-  JSAny? get stored => _data['shortcuts'];
+  JSAny? stored([String key = 'shortcuts']) => _data[key];
 
-  set stored(JSAny? value) => _data['shortcuts'] = value;
+  void store(JSAny? value, [String key = 'shortcuts']) => _data[key] = value;
 
   void _call(JSFunction callback, [JSAny? argument]) {
     final JSObject runtime = chrome['runtime']! as JSObject;
@@ -81,9 +83,9 @@ class FakeChrome {
     runtime['lastError'] = null;
   }
 
-  void notify(String area, JSAny? newValue) {
+  void notify(String area, JSAny? newValue, {String key = 'shortcuts'}) {
     final JSObject changes = JSObject()
-      ..['shortcuts'] = (JSObject()..['newValue'] = newValue);
+      ..[key] = (JSObject()..['newValue'] = newValue);
     for (final JSFunction listener in _listeners) {
       listener.callAsFunction(null, changes, area.toJS);
     }
@@ -95,33 +97,33 @@ void main() {
   final JSAny? browserChrome = globalContext['chrome'];
 
   late FakeChrome fake;
-  late ChromeShortcutStorage storage;
+  late ChromeSettingStorage<Keymap> storage;
 
   setUp(() {
     fake = FakeChrome();
     globalContext['chrome'] = fake.chrome;
-    storage = ChromeShortcutStorage.available()!;
+    storage = ChromeSettingStorage.shortcuts()!;
   });
 
   tearDown(() => globalContext['chrome'] = browserChrome);
 
   group('Availability |', () {
     test('Not outside of the extension', () {
-      globalContext['chrome'] = browserChrome;
-      expect(ChromeShortcutStorage.available(), isNull);
-
-      globalContext['chrome'] = JSObject();
-      expect(ChromeShortcutStorage.available(), isNull);
-
-      globalContext['chrome'] = JSObject()..['storage'] = JSObject();
-      expect(ChromeShortcutStorage.available(), isNull);
-
-      globalContext['chrome'] = null;
-      expect(ChromeShortcutStorage.available(), isNull);
+      for (final JSAny? chrome in <JSAny?>[
+        browserChrome,
+        JSObject(),
+        JSObject()..['storage'] = JSObject(),
+        null,
+      ]) {
+        globalContext['chrome'] = chrome;
+        expect(ChromeSettingStorage.shortcuts(), isNull);
+        expect(ChromeSettingStorage.autoplay(), isNull);
+      }
     });
 
     test('Inside of it', () {
-      expect(ChromeShortcutStorage.available(), isNotNull);
+      expect(ChromeSettingStorage.shortcuts(), isNotNull);
+      expect(ChromeSettingStorage.autoplay(), isNotNull);
     });
   });
 
@@ -139,7 +141,7 @@ void main() {
 
       expect(await storage.load(), keymap);
       expect(
-        jsonDecode((fake.stored! as JSString).toDart),
+        jsonDecode((fake.stored()! as JSString).toDart),
         equals(<String, Object?>{
           'like': <String, Object?>{'key': 'k', 'ctrl': true},
           'dislike': null,
@@ -148,7 +150,7 @@ void main() {
     });
 
     test('The defaults when what was saved is broken', () async {
-      fake.stored = '{ not json'.toJS;
+      fake.store('{ not json'.toJS);
 
       expect(await storage.load(), Keymap.defaults());
     });
@@ -156,10 +158,10 @@ void main() {
     test('Errors', () async {
       fake.error = 'QUOTA_BYTES_PER_ITEM quota exceeded';
 
-      expect(storage.load(), throwsA(isA<ShortcutStorageException>()));
+      expect(storage.load(), throwsA(isA<SettingStorageException>()));
       expect(
         storage.save(Keymap.defaults()),
-        throwsA(isA<ShortcutStorageException>()),
+        throwsA(isA<SettingStorageException>()),
       );
     });
   });
@@ -185,6 +187,41 @@ void main() {
       fake.notify('local', '{}'.toJS);
 
       expect(changes, equals(<Keymap>[]));
+    });
+  });
+  group('Autoplay |', () {
+    late ChromeSettingStorage<bool> autoplay;
+
+    setUp(() => autoplay = ChromeSettingStorage.autoplay()!);
+
+    test('On by default, as on YouTube', () async {
+      expect(await autoplay.load(), true);
+
+      fake.store('broken'.toJS, 'autoplay');
+      expect(await autoplay.load(), true);
+    });
+
+    test('Turned off, and back on', () async {
+      final List<bool> changes = <bool>[];
+      autoplay.onChange(changes.add);
+
+      await autoplay.save(false);
+      expect(await autoplay.load(), false);
+      expect(fake.stored('autoplay'), false.toJS);
+
+      await autoplay.save(true);
+      expect(await autoplay.load(), true);
+      expect(changes, equals(<bool>[false, true]));
+    });
+
+    test('Kept apart from the shortcuts', () async {
+      final List<Keymap> shortcutChanges = <Keymap>[];
+      storage.onChange(shortcutChanges.add);
+
+      await autoplay.save(false);
+
+      expect(shortcutChanges, equals(<Keymap>[]));
+      expect(await storage.load(), Keymap.defaults());
     });
   });
 }

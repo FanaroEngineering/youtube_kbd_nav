@@ -1,9 +1,10 @@
-import 'dart:async' show Future, Timer;
+import 'dart:async' show Future, Timer, unawaited;
 import 'dart:js_interop'
     show FunctionToJSExportedDartFunction, JSPromiseToFuture;
 
 import 'package:web/web.dart' show Event, KeyboardEvent, document, window;
 
+import 'components/autoplay.dart' show Autoplay;
 import 'components/cycle.dart' show Cycle;
 import 'components/logo.dart' show Logo;
 import 'components/player.dart' show Player;
@@ -14,11 +15,11 @@ import 'components/thumbnails.dart' show Thumbnails;
 import 'components/url_handler.dart' show UrlHandler;
 import 'components/video_actions.dart' show VideoActions;
 import 'components/video_buttons.dart' show VideoButtons;
+import 'settings/setting_storage.dart'
+    show AutoplayStorage, ChromeSettingStorage, ShortcutStorage;
 import 'shortcuts/command.dart' show Command;
 import 'shortcuts/keymap.dart' show CommandMatch, Keymap;
 import 'shortcuts/shortcut.dart' show Shortcut;
-import 'shortcuts/shortcut_storage.dart'
-    show ChromeShortcutStorage, ShortcutStorage;
 import 'utils/annotations.dart' show VisibleForTesting;
 import 'utils/dom.dart';
 
@@ -38,6 +39,12 @@ class Kbd {
   final Playlist _playlist = Playlist();
   final Shorts _shorts = Shorts();
   final Logo _logo = const Logo();
+  late final Autoplay _autoplay = Autoplay(onToggle: _saveAutoplay);
+  AutoplayStorage? _autoplayStorage;
+
+  /// Whether videos play by themselves once opened is only known once it's
+  /// loaded.
+  late final Future<void> _autoplayLoaded;
   bool _onSwitch = true;
 
   /// The defaults, until the user's shortcuts are loaded.
@@ -57,9 +64,34 @@ class Kbd {
         }
       });
 
-  /// [storage] defaults to the extension's storage, if there's one.
-  Kbd({@VisibleForTesting() ShortcutStorage? storage}) {
-    _loadShortcuts(storage ?? ChromeShortcutStorage.available());
+  /// The settings' storages default to the extension's storage, if there's
+  /// one.
+  ///
+  /// The extension's script starts with the page, so that a video that starts
+  /// playing by itself while the page loads can be paused before it's heard,
+  /// and the rest waits for the page to be there.
+  Kbd({
+    @VisibleForTesting() ShortcutStorage? storage,
+    @VisibleForTesting() AutoplayStorage? autoplayStorage,
+  }) {
+    _autoplayLoaded = _loadAutoplay(
+      autoplayStorage ?? ChromeSettingStorage.autoplay(),
+    );
+    _autoplay.listen();
+    _openPage(isFirstPage: true);
+
+    if (document.readyState == 'loading') {
+      document.addEventListener(
+        'DOMContentLoaded',
+        ((Event _) => _start(storage)).toJS,
+      );
+    } else {
+      _start(storage);
+    }
+  }
+
+  void _start(ShortcutStorage? storage) {
+    _loadShortcuts(storage ?? ChromeSettingStorage.shortcuts());
     _initialLogo();
     _completeReset();
     window.addEventListener('load', ((Event _) => _completeReset()).toJS);
@@ -72,7 +104,10 @@ class Kbd {
     );
     window.addEventListener(
       'yt-navigate-finish',
-      ((Event _) => _completeReset()).toJS,
+      ((Event _) {
+        _completeReset();
+        _openPage();
+      }).toJS,
     );
     document.body?.addEventListener(
       'keydown',
@@ -92,6 +127,29 @@ class Kbd {
         .then((Keymap keymap) => _keymap = keymap)
         .catchError((Object _) => _keymap);
   }
+
+  Future<void> _loadAutoplay(AutoplayStorage? storage) async {
+    _autoplayStorage = storage;
+    if (storage == null) return;
+
+    storage.onChange((bool isOn) => _autoplay.isOn = isOn);
+    try {
+      _autoplay.isOn = await storage.load();
+    } on Object catch (_) {
+      // Keeps YouTube's autoplay.
+    }
+  }
+
+  void _saveAutoplay(bool isOn) =>
+      unawaited(_autoplayStorage?.save(isOn).catchError((Object _) {}));
+
+  /// Not when the extension is turned on, which would pause the video being
+  /// watched.
+  void _openPage({bool isFirstPage = false}) => unawaited(
+    _autoplayLoaded.then((_) {
+      if (_onSwitch) _autoplay.pageOpened(_url, isFirstPage: isFirstPage);
+    }),
+  );
 
   void _toggleExtension() {
     _onSwitch = !_onSwitch;
@@ -129,6 +187,11 @@ class Kbd {
       // previous one.
       focusLock.lockAndRefocus();
       player.decoratePlayer();
+    }
+    if (_onSwitch && _isVideo) {
+      _autoplay.showButton();
+    } else {
+      _autoplay.removeButton();
     }
   }
 

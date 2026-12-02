@@ -2,7 +2,8 @@ import 'dart:async' show Future;
 
 import 'package:test/test.dart'
     show contains, expect, group, isNull, setUp, tearDown, test;
-import 'package:web/web.dart' show Element, HTMLElement, document;
+import 'package:web/web.dart'
+    show Element, HTMLElement, HTMLInputElement, document;
 import 'package:youtube_kbd_nav/src/utils/dom.dart';
 import 'package:youtube_kbd_nav/youtube_kbd_nav.dart'
     show Command, Keymap, OptionsPage, Shortcut;
@@ -12,15 +13,20 @@ import 'utils.dart';
 void main() {
   late HTMLElement root;
   late FakeShortcutStorage storage;
+  late FakeSettingStorage<bool> autoplayStorage;
 
   Future<void> open({bool isMac = false, bool withStorage = true}) async {
     root = mount('<main></main>').querySelector('main')! as HTMLElement;
     await OptionsPage(
       root,
       storage: withStorage ? storage : null,
+      autoplayStorage: withStorage ? autoplayStorage : null,
       isMac: isMac,
     ).start();
   }
+
+  HTMLInputElement autoplayCheckbox() =>
+      root.querySelector('#autoplay')! as HTMLInputElement;
 
   Element row(Command command) =>
       root.querySelector('[data-command="${command.id}"]')!;
@@ -45,7 +51,10 @@ void main() {
   /// Lets the saving finish.
   Future<void> settle() => Future<void>.delayed(Duration.zero);
 
-  setUp(() => storage = FakeShortcutStorage());
+  setUp(() {
+    storage = FakeShortcutStorage();
+    autoplayStorage = FakeSettingStorage<bool>(true);
+  });
 
   // The page listens to the document's key presses, and the document outlives
   // each test, so recording is never left on.
@@ -196,9 +205,56 @@ void main() {
     });
   });
 
-  test('Without storage, the shortcuts can only be looked at', () async {
+  group('Autoplay when opening videos |', () {
+    test('On by default, as on YouTube', () async {
+      await open();
+
+      expect(autoplayCheckbox().checked, true);
+      expect(
+        root.querySelector('label.setting')!.textContent,
+        'Autoplay videos when opening them',
+      );
+    });
+
+    test('Turned off, and back on', () async {
+      await open();
+
+      autoplayCheckbox().click();
+      await settle();
+      expect(autoplayStorage.stored, false);
+      expect(status(), 'Videos no longer autoplay when you open them.');
+
+      autoplayCheckbox().click();
+      await settle();
+      expect(autoplayStorage.stored, true);
+      expect(status(), 'Videos autoplay again when you open them.');
+    });
+
+    test('Follows changes made elsewhere, e.g. in the player', () async {
+      autoplayStorage.stored = false;
+      await open();
+      expect(autoplayCheckbox().checked, false);
+
+      autoplayStorage.changeTo(true);
+      expect(autoplayCheckbox().checked, true);
+    });
+
+    test('Saving errors are shown', () async {
+      await open();
+      autoplayStorage.failure = 'Quota exceeded';
+
+      autoplayCheckbox().click();
+      await settle();
+
+      expect(status(), contains("Couldn't save your settings: Quota exceeded"));
+      expect(autoplayCheckbox().checked, true, reason: 'still on');
+    });
+  });
+
+  test('Without storage, the settings can only be looked at', () async {
     await open(withStorage: false);
 
+    expect(autoplayCheckbox().disabled, true);
     expect(buttonOf(Command.like, 'shortcut').hasAttribute('disabled'), true);
     expect(row(Command.like).querySelector('.turn-off'), isNull);
     expect(status(), contains("can't be changed"));

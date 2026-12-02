@@ -1,29 +1,41 @@
-import 'dart:async' show Future;
+import 'dart:async' show Future, unawaited;
 import 'dart:js_interop' show BoolToJSBoolean, FunctionToJSExportedDartFunction;
 
 import 'package:web/web.dart'
-    show Document, Element, Event, HTMLElement, KeyboardEvent, document;
+    show
+        Document,
+        Element,
+        Event,
+        HTMLElement,
+        HTMLInputElement,
+        KeyboardEvent,
+        document;
 
+import '../settings/setting_storage.dart' show AutoplayStorage, ShortcutStorage;
 import '../shortcuts/command.dart' show Command, CommandGroup;
 import '../shortcuts/keymap.dart'
     show Keymap, NewTabModifierReserved, ShortcutProblem, ShortcutTaken;
 import '../shortcuts/shortcut.dart' show Shortcut;
-import '../shortcuts/shortcut_storage.dart' show ShortcutStorage;
 import '../utils/annotations.dart' show VisibleForTesting;
 
 enum _Status { info, success, error }
 
-/// The extension's options page, where the shortcuts can be changed.
+/// The extension's options page, where the shortcuts, and whether videos
+/// autoplay when opened, can be changed.
 ///
 /// Changes are saved right away, and YouTube's tabs pick them up without
 /// being reloaded.
 class OptionsPage {
   final Element _root;
   final ShortcutStorage? _storage;
+  final AutoplayStorage? _autoplayStorage;
   final bool _isMac;
   final Document _document;
 
   Keymap _keymap = Keymap.defaults();
+
+  /// On by default, as on YouTube.
+  bool _autoplay = true;
 
   /// The command whose new shortcut is being pressed, if any.
   Command? _recording;
@@ -32,14 +44,16 @@ class OptionsPage {
   /// button that's recording would cancel the recording (and render again).
   bool _rendering = false;
 
-  /// [storage] is `null` when the browser doesn't provide one, in which case
-  /// the defaults are shown and nothing can be changed.
+  /// The storages are `null` when the browser doesn't provide one, in which
+  /// case the defaults are shown and nothing can be changed.
   OptionsPage(
     this._root, {
     required ShortcutStorage? storage,
+    AutoplayStorage? autoplayStorage,
     required bool isMac,
     @VisibleForTesting.document() Document? doc,
   }) : _storage = storage,
+       _autoplayStorage = autoplayStorage,
        _isMac = isMac,
        _document = doc ?? document;
 
@@ -51,12 +65,13 @@ class OptionsPage {
       true.toJS,
     );
 
+    await _loadAutoplay();
     final ShortcutStorage? storage = _storage;
     if (storage == null) {
       _render();
       _setStatus(
-        "Your browser doesn't let the extension store settings, so the "
-        "shortcuts can't be changed.",
+        "Your browser doesn't let the extension store settings, so they "
+        "can't be changed.",
         kind: _Status.error,
       );
       return;
@@ -77,7 +92,43 @@ class OptionsPage {
     });
   }
 
+  Future<void> _loadAutoplay() async {
+    final AutoplayStorage? storage = _autoplayStorage;
+    if (storage == null) return;
+
+    try {
+      _autoplay = await storage.load();
+    } on Object catch (_) {
+      // Shows YouTube's autoplay, which videos then keep.
+    }
+    storage.onChange((bool autoplay) {
+      if (autoplay == _autoplay) return;
+      _autoplay = autoplay;
+      if (_recording == null) _render();
+    });
+  }
+
   String get _newTabModifier => _isMac ? '⌘' : 'Ctrl';
+
+  // --------------------------------------------------------------------------
+  // Changing whether videos autoplay
+
+  Future<void> _changeAutoplay(bool autoplay) async {
+    _autoplay = autoplay;
+    try {
+      await _autoplayStorage!.save(autoplay);
+      _setStatus(
+        autoplay
+            ? 'Videos autoplay again when you open them.'
+            : 'Videos no longer autoplay when you open them.',
+        kind: _Status.success,
+      );
+    } on Object catch (error) {
+      _autoplay = !autoplay;
+      _render();
+      _setStatus("Couldn't save your settings: $error", kind: _Status.error);
+    }
+  }
 
   // --------------------------------------------------------------------------
   // Changing the shortcuts
@@ -203,11 +254,12 @@ class OptionsPage {
     }
 
     _root
-      ..appendChild(_element('h1', text: 'YouTube Kbd Nav Shortcuts'))
+      ..appendChild(_element('h1', text: 'YouTube Kbd Nav Options'))
+      ..appendChild(_playback())
       ..appendChild(
         _element(
           'p',
-          className: 'hint',
+          className: 'hint shortcuts-hint',
           text:
               'Click on a shortcut, then press its new keys. Shortcuts that '
               'open a page open it in a new tab when pressed with '
@@ -243,6 +295,50 @@ class OptionsPage {
           attributes: <String, String>{'role': 'status', 'aria-live': 'polite'},
         ),
       );
+  }
+
+  Element _playback() {
+    final Element checkbox = _element(
+      'input',
+      id: 'autoplay',
+      attributes: <String, String>{
+        'type': 'checkbox',
+        'aria-describedby': 'autoplay-hint',
+        if (_autoplay) 'checked': '',
+        if (_autoplayStorage == null) 'disabled': '',
+      },
+    );
+    checkbox.addEventListener(
+      'change',
+      ((Event _) {
+        unawaited(_changeAutoplay((checkbox as HTMLInputElement).checked));
+      }).toJS,
+    );
+
+    return _element(
+      'section',
+      children: <Element>[
+        _element('h2', text: 'Playback'),
+        _element(
+          'label',
+          className: 'setting',
+          children: <Element>[
+            checkbox,
+            _element('span', text: 'Autoplay videos when opening them'),
+          ],
+        ),
+        _element(
+          'p',
+          id: 'autoplay-hint',
+          className: 'hint setting-hint',
+          text:
+              'With it off, the videos you open (and their ads) wait for you '
+              'to start them. It can also be turned off with its button in '
+              "the player. YouTube's own Autoplay, which plays the next video "
+              "once one ends, isn't affected.",
+        ),
+      ],
+    );
   }
 
   Element _group(CommandGroup group) => _element(

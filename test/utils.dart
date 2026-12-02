@@ -8,11 +8,12 @@ import 'package:web/web.dart'
         Element,
         Event,
         HTMLElement,
+        HTMLVideoElement,
         KeyboardEvent,
         KeyboardEventInit,
         document;
 import 'package:youtube_kbd_nav/youtube_kbd_nav.dart'
-    show Keymap, ShortcutStorage;
+    show Keymap, SettingStorage;
 
 /// Mounts [html] on the test page itself, rather than on a detached document,
 /// so that it gets laid out (visibility checks) and can get focused.
@@ -118,41 +119,45 @@ KeyboardEvent keyDown(
   ),
 );
 
-/// Keeps the shortcuts in memory, like `chrome.storage.sync` would.
-class FakeShortcutStorage implements ShortcutStorage {
-  Keymap stored;
-  final List<void Function(Keymap)> _listeners = <void Function(Keymap)>[];
+/// Keeps a setting in memory, like `chrome.storage.sync` would.
+class FakeSettingStorage<T> implements SettingStorage<T> {
+  T stored;
+  final List<void Function(T)> _listeners = <void Function(T)>[];
   int saves = 0;
   Object? failure;
 
-  FakeShortcutStorage([Keymap? stored]) : stored = stored ?? Keymap.defaults();
+  FakeSettingStorage(this.stored);
 
   @override
-  Future<Keymap> load() async {
+  Future<T> load() async {
     if (failure != null) throw failure!;
     return stored;
   }
 
   @override
-  Future<void> save(Keymap keymap) async {
+  Future<void> save(T value) async {
     if (failure != null) throw failure!;
     saves++;
-    stored = keymap;
+    stored = value;
     // `chrome.storage.onChanged` also fires on the page that saved.
-    changeTo(keymap);
+    changeTo(value);
   }
 
   @override
-  void onChange(void Function(Keymap keymap) listener) =>
-      _listeners.add(listener);
+  void onChange(void Function(T value) listener) => _listeners.add(listener);
 
   /// Like a change made on another tab, or another device.
-  void changeTo(Keymap keymap) {
-    stored = keymap;
-    for (final void Function(Keymap) listener in _listeners) {
-      listener(keymap);
+  void changeTo(T value) {
+    stored = value;
+    for (final void Function(T) listener in _listeners) {
+      listener(value);
     }
   }
+}
+
+/// Keeps the shortcuts in memory.
+class FakeShortcutStorage extends FakeSettingStorage<Keymap> {
+  FakeShortcutStorage([Keymap? stored]) : super(stored ?? Keymap.defaults());
 }
 
 /// YouTube's "Unsubscribe from ...?" dialog.
@@ -167,3 +172,27 @@ const String unsubscribeDialogHtml = '''
     </yt-confirm-dialog-renderer>
   </tp-yt-paper-dialog>
 ''';
+
+/// A video page's player, with YouTube's own Autoplay among its buttons.
+const String videoPlayerHtml = '''
+  <div id="movie_player">
+    <!-- Muted, which browsers let play without the user doing anything. -->
+    <video muted></video>
+    <div class="ytp-chrome-controls">
+      <div class="ytp-right-controls">
+        <div class="ytp-right-controls-left">
+          <button class="ytp-button ytp-autonav-toggle">Autoplay</button>
+          <button class="ytp-button ytp-subtitles-button">Subtitles</button>
+        </div>
+      </div>
+    </div>
+  </div>
+''';
+
+/// Like YouTube starting [video], which has no source, so `playing` has to be
+/// dispatched by hand.
+void startPlaying(HTMLVideoElement video) {
+  video
+    ..play()
+    ..dispatchEvent(Event('playing'));
+}
