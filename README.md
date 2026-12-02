@@ -173,34 +173,34 @@ Shortcuts that open a page open it in a new tab when pressed with <kbd>Ctrl</kbd
 
 If, due to a mistake, the table below isn't working as expected, go to the [`lib/src/shortcuts/command.dart`][command_dart] file, which has the default shortcuts, and to the [`lib/src/kbd.dart`][kbd_dart] file, which runs them.
 
-| Default Shortcut                   | Action                                                  |
-| ---------------------------------- | ------------------------------------------------------- |
-| <kbd>Ctrl</kbd> + <kbd>/</kbd>     | Toggle the whole extension<sup>7</sup>                  |
-| <kbd>Shift</kbd> + <kbd>z</kbd>    | Cycle forwards on the thumbnails                        |
-| <kbd>Shift</kbd> + <kbd>x</kbd>    | Cycle backwards on the thumbnails                       |
-| <kbd>Enter</kbd>                   | Navigate to the selected thumbnail                      |
-| <kbd>Ctrl</kbd> + <kbd>Enter</kbd> | Open a new tab for the selected thumbnail               |
-| <kbd>q</kbd>                       | YouTube Home                                            |
-| <kbd>Ctrl</kbd> + <kbd>q</kbd>     | New Tab to YouTube Home                                 |
-| <kbd>h</kbd>                       | YouTube History                                         |
-| <kbd>Ctrl</kbd> + <kbd>h</kbd>     | New Tab to YouTube History                              |
-| <kbd>u</kbd>                       | Toggle subscription to the channel<sup>1 \| 9</sup>     |
-| <kbd>v</kbd>                       | Like the video<sup>1</sup>                              |
-| <kbd>n</kbd>                       | Dislike the video<sup>1 \| 12</sup>                     |
-| <kbd>b</kbd>                       | Copies the shortened URL of the video<sup>2</sup>       |
-| <kbd>y</kbd>                       | Opens the notification pop-up                           |
-| <kbd>Ctrl</kbd> + <kbd>y</kbd>     | Add video to the watch later<sup>6</sup> playlist       |
-| <kbd>Ctrl</kbd> + <kbd>[</kbd>     | Focuses on the comment box<sup>2 \| 3</sup>             |
-| <kbd>Ctrl</kbd> + <kbd>]</kbd>     | Toggles the expansion of the description<sup>2</sup>    |
-| <kbd>;</kbd>                       | Go to the channel's page<sup>4</sup>                    |
-| <kbd>Ctrl</kbd> + <kbd>;</kbd>     | Go to the channel's page on a new tab<sup>4</sup>       |
-| <kbd>=</kbd>                       | Go to the video's channel<sup>2</sup>                   |
-| <kbd>Ctrl</kbd> + <kbd>=</kbd>     | Go to the video's channel on a new tab<sup>2</sup>      |
-| <kbd>\\</kbd>                      | Release or restore the player's focus<sup>5</sup>       |
-| <kbd>w</kbd>                       | Toggle Picture-in-Picture (PIP) mode<sup>10</sup>       |
-| <kbd>Space</kbd>                   | Play or pause the Short<sup>11</sup>                    |
-| <kbd>.</kbd>                       | Go to the Watch Later playlist<sup>8</sup>              |
-| <kbd>Ctrl</kbd> + <kbd>.</kbd>     | Go to the Watch Later playlist in a new tab<sup>8</sup> |
+| Default Shortcut                               | Action                                                  |
+| ---------------------------------------------- | ------------------------------------------------------- |
+| <kbd>Ctrl</kbd> + <kbd>/</kbd>                 | Toggle the whole extension<sup>7</sup>                  |
+| <kbd>Shift</kbd> + <kbd>z</kbd>                | Cycle forwards on the thumbnails                        |
+| <kbd>Shift</kbd> + <kbd>x</kbd>                | Cycle backwards on the thumbnails                       |
+| <kbd>Enter</kbd>                               | Navigate to the selected thumbnail                      |
+| <kbd>Ctrl</kbd> + <kbd>Enter</kbd>             | Open a new tab for the selected thumbnail               |
+| <kbd>q</kbd>                                   | YouTube Home                                            |
+| <kbd>Ctrl</kbd> + <kbd>q</kbd>                 | New Tab to YouTube Home                                 |
+| <kbd>h</kbd>                                   | YouTube History                                         |
+| <kbd>Ctrl</kbd> + <kbd>h</kbd>                 | New Tab to YouTube History                              |
+| <kbd>u</kbd>                                   | Toggle subscription to the channel<sup>1 \| 9</sup>     |
+| <kbd>Shift</kbd> + <kbd>v</kbd>                | Like the video<sup>1</sup>                              |
+| <kbd>n</kbd>                                   | Dislike the video<sup>1 \| 12</sup>                     |
+| <kbd>b</kbd>                                   | Copies the shortened URL of the video<sup>2</sup>       |
+| <kbd>y</kbd>                                   | Opens the notification pop-up                           |
+| <kbd>Ctrl</kbd> + <kbd>y</kbd>                 | Add video to the watch later<sup>6</sup> playlist       |
+| <kbd>Ctrl</kbd> + <kbd>[</kbd>                 | Focuses on the comment box<sup>2 \| 3</sup>             |
+| <kbd>Ctrl</kbd> + <kbd>]</kbd>                 | Toggles the expansion of the description<sup>2</sup>    |
+| <kbd>;</kbd>                                   | Go to the channel's page<sup>4</sup>                    |
+| <kbd>Ctrl</kbd> + <kbd>;</kbd>                 | Go to the channel's page on a new tab<sup>4</sup>       |
+| <kbd>+</kbd> (<kbd>Shift</kbd> + <kbd>=</kbd>) | Go to the video's channel<sup>2</sup>                   |
+| <kbd>Ctrl</kbd> + <kbd>+</kbd>                 | Go to the video's channel on a new tab<sup>2</sup>      |
+| <kbd>\\</kbd>                                  | Release or restore the player's focus<sup>5</sup>       |
+| <kbd>Shift</kbd> + <kbd>w</kbd>                | Toggle Picture-in-Picture (PIP) mode<sup>10</sup>       |
+| <kbd>Space</kbd>                               | Play or pause the Short<sup>11</sup>                    |
+| <kbd>.</kbd>                                   | Go to the Watch Later playlist<sup>8</sup>              |
+| <kbd>Ctrl</kbd> + <kbd>.</kbd>                 | Go to the Watch Later playlist in a new tab<sup>8</sup> |
 
 <sub>1: Only works when signed in, on a video page or a Short.</sub> \
 <sub>2: Only works on a video page or a Short.</sub> \
