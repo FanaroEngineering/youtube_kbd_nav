@@ -2,9 +2,20 @@ import 'dart:async' show Future;
 import 'dart:js_interop' show JSPromiseToFuture, StringToJSString;
 
 import 'package:test/test.dart'
-    show equals, expect, group, isNotNull, isNull, setUp, tearDown, test;
+    show
+        equals,
+        everyElement,
+        expect,
+        group,
+        hasLength,
+        isNotNull,
+        isNull,
+        setUp,
+        tearDown,
+        test;
 import 'package:web/web.dart'
     show
+        CSSStyleDeclaration,
         CanvasRenderingContext2D,
         Element,
         Event,
@@ -309,8 +320,45 @@ void main() {
       expect(find('#right-controls').firstElementChild, button());
       expect(buttons(), 1);
       expect(button()!.className, 'yt-button yt-button-overlay');
+      final CSSStyleDeclaration style = (button()! as HTMLElement).style;
       // The Shorts' controls let clicks through to the video otherwise.
-      expect((button()! as HTMLElement).style.pointerEvents, 'auto');
+      expect(style.pointerEvents, 'auto');
+      expect(
+        style.backgroundColor,
+        'transparent',
+        reason: 'like its neighbors',
+      );
+
+      button()!.dispatchEvent(PointerEvent('pointerenter'));
+      expect(style.backgroundColor, 'rgba(255, 255, 255, 0.1)');
+      button()!.dispatchEvent(PointerEvent('pointerleave'));
+      expect(style.backgroundColor, 'transparent');
+    });
+
+    test('Crossed out, with a gap around the line, while autoplay is off', () {
+      autoplay
+        ..showButton('${videoPage}a')
+        ..isOn = false;
+      final List<Element> crossedOut = <Element>[
+        for (
+          int i = 0;
+          i < button()!.querySelectorAll('.crossed-out').length;
+          i++
+        )
+          button()!.querySelectorAll('.crossed-out').item(i)! as Element,
+      ];
+
+      expect(crossedOut, hasLength(2), reason: 'the line, and its gap');
+      expect(
+        crossedOut.map((Element line) => line.getAttribute('visibility')),
+        everyElement(isNull),
+      );
+
+      autoplay.isOn = true;
+      expect(
+        crossedOut.map((Element line) => line.getAttribute('visibility')),
+        everyElement('hidden'),
+      );
     });
 
     test('Put back when YouTube renders the controls again, e.g. for the '
@@ -350,6 +398,13 @@ void main() {
       expect(buttons(), 1);
       expect(button()!.className, 'ytp-button');
       expect((button()! as HTMLElement).style.pointerEvents, '');
+      expect((button()! as HTMLElement).style.backgroundColor, '');
+      button()!.dispatchEvent(PointerEvent('pointerenter'));
+      expect(
+        (button()! as HTMLElement).style.backgroundColor,
+        '',
+        reason: "the video pages' player shows its own circle",
+      );
 
       autoplay.removeButton();
       find('.ytp-right-controls-left').appendChild(document.createElement('b'));

@@ -18,6 +18,7 @@ import 'package:web/web.dart'
         MutationObserverInit,
         MutationRecord,
         Node,
+        NodeList,
         document;
 
 import '../utils/annotations.dart' show VisibleForTesting;
@@ -42,14 +43,31 @@ class Autoplay {
   static const String _videoPlayer = '#movie_player',
       _shortsPlayer = '#shorts-player';
 
-  /// A play icon (a triangle), crossed out while autoplay is off.
-  static const String _playIcon = 'M8 5.5v13l10-6.5z',
-      _crossedOutIcon = 'M4 4l16 16';
+  /// A filled play icon (a triangle, rounded by its outline), like YouTube's
+  /// own icons, crossed out while autoplay is off, with a gap cut around the
+  /// line.
+  static const String _playIcon = 'M7 5v14l12-7z',
+      _crossedOutIcon = 'M3.5 3.5l17 17';
 
-  /// Keeps its size in the Shorts' padded buttons, with the shadow of their
-  /// own icons, which keeps them visible on bright videos.
+  /// What cuts the gap around the line out of the triangle.
+  static const String _gapId = '$_buttonId-gap';
+
+  /// Like YouTube's own buttons next to it on Shorts (e.g. full screen): no
+  /// background of its own, on top of the one they share, and a circle once
+  /// hovered, inside of the border. The Shorts' controls let clicks through
+  /// to the video, except on their buttons.
+  static const String _shortsButtonStyle =
+      'pointer-events: auto; background-color: transparent; '
+      'box-sizing: border-box; border: 4px solid transparent; '
+      'background-clip: padding-box; transition: background-color 0.2s';
+
+  static const String _shortsHoverColor = 'rgba(255, 255, 255, 0.1)';
+
+  /// Keeps its size in the Shorts' padded buttons, with the shadows of their
+  /// own icons, which keep them visible on bright videos.
   static const String _shortsIconStyle =
-      'flex: none; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.3))';
+      'flex: none; filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.3)) '
+      'drop-shadow(0 0 1px rgba(0, 0, 0, 0.8))';
 
   /// `HTMLMediaElement.HAVE_FUTURE_DATA`: the video is actually playing, rather
   /// than still loading, if it isn't paused.
@@ -287,9 +305,7 @@ class Autoplay {
                   ?.className ??
               ''
         : 'ytp-button';
-    // The Shorts' controls let clicks through to the video, except on their
-    // buttons.
-    button.style.pointerEvents = isShorts ? 'auto' : '';
+    button.setAttribute('style', isShorts ? _shortsButtonStyle : '');
     button
         .querySelector('svg')
         ?.setAttribute('style', isShorts ? _shortsIconStyle : '');
@@ -305,35 +321,77 @@ class Autoplay {
         (_document.createElement('button') as HTMLElement)
           ..id = _buttonId
           ..appendChild(_icon());
-    button.addEventListener(
-      'click',
-      ((Event _) {
-        isOn = !_isOn;
-        _onToggle(_isOn);
-      }).toJS,
-    );
+    button
+      ..addEventListener(
+        'click',
+        ((Event _) {
+          isOn = !_isOn;
+          _onToggle(_isOn);
+        }).toJS,
+      )
+      ..addEventListener('pointerenter', ((Event _) => _hover(true)).toJS)
+      ..addEventListener('pointerleave', ((Event _) => _hover(false)).toJS);
     return button;
   }
 
-  /// Built rather than parsed, since YouTube only lets trusted HTML in.
-  Element _icon() {
-    Element path(String data) =>
-        _document.createElementNS(_svgNamespace, 'path')
-          ..setAttribute('d', data);
+  /// On Shorts, shows the circle of YouTube's buttons there while it's
+  /// hovered. The video pages' player does it for its own buttons.
+  void _hover(bool isHovered) {
+    if (_buttonPlayer != _shortsPlayer) return;
+    _button?.style.backgroundColor = isHovered
+        ? _shortsHoverColor
+        : 'transparent';
+  }
 
-    return _document.createElementNS(_svgNamespace, 'svg')
-      ..setAttribute('viewBox', '0 0 24 24')
-      ..setAttribute('width', '24')
-      ..setAttribute('height', '24')
-      ..setAttribute('fill', 'none')
-      ..setAttribute('stroke', 'currentColor')
-      ..setAttribute('stroke-width', '2')
-      ..setAttribute('stroke-linecap', 'round')
-      ..setAttribute('stroke-linejoin', 'round')
-      ..appendChild(path(_playIcon))
+  /// Built rather than parsed, since YouTube only lets trusted HTML in.
+  ///
+  /// White, like YouTube's own icons.
+  Element _icon() {
+    Element element(String tag, Map<String, String> attributes) {
+      final Element element = _document.createElementNS(_svgNamespace, tag);
+      attributes.forEach((String name, String value) {
+        element.setAttribute(name, value);
+      });
+      return element;
+    }
+
+    // Shown, and cut out of the triangle, while autoplay is off.
+    Element crossedOut(String color, String width) =>
+        element('path', <String, String>{
+          'class': 'crossed-out',
+          'd': _crossedOutIcon,
+          'stroke': color,
+          'stroke-width': width,
+          'stroke-linecap': 'round',
+        });
+
+    return element('svg', <String, String>{
+        'viewBox': '0 0 24 24',
+        'width': '24',
+        'height': '24',
+        'fill': 'white',
+      })
       ..appendChild(
-        path(_crossedOutIcon)..setAttribute('class', 'crossed-out'),
-      );
+        element('mask', <String, String>{'id': _gapId})
+          ..appendChild(
+            element('rect', <String, String>{
+              'width': '24',
+              'height': '24',
+              'fill': 'white',
+            }),
+          )
+          ..appendChild(crossedOut('black', '5')),
+      )
+      ..appendChild(
+        element('path', <String, String>{
+          'd': _playIcon,
+          'stroke': 'white',
+          'stroke-width': '3',
+          'stroke-linejoin': 'round',
+          'mask': 'url(#$_gapId)',
+        }),
+      )
+      ..appendChild(crossedOut('white', '2'));
   }
 
   void _updateButton() {
@@ -345,11 +403,15 @@ class Autoplay {
     button
       ..setAttribute('aria-label', label)
       ..setAttribute('title', label);
-    final Element? crossedOut = button.querySelector('.crossed-out');
-    if (_isOn) {
-      crossedOut?.setAttribute('visibility', 'hidden');
-    } else {
-      crossedOut?.removeAttribute('visibility');
+    // The line, and its gap.
+    final NodeList crossedOut = button.querySelectorAll('.crossed-out');
+    for (int i = 0; i < crossedOut.length; i++) {
+      final Element line = crossedOut.item(i)! as Element;
+      if (_isOn) {
+        line.setAttribute('visibility', 'hidden');
+      } else {
+        line.removeAttribute('visibility');
+      }
     }
   }
 }
