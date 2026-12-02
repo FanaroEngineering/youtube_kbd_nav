@@ -29,7 +29,8 @@ void main() {
         const Shortcut('.'): Command.watchLater,
         // Was e, which other extensions use too (e.g. Video Speed Controller).
         const Shortcut('u'): Command.subscribe,
-        const Shortcut('v'): Command.like,
+        // Were v, = and w.
+        const Shortcut('V'): Command.like,
         const Shortcut('n'): Command.dislike,
         const Shortcut('y'): Command.notifications,
         const Shortcut('y', ctrl: true): Command.addToWatchLater,
@@ -37,9 +38,9 @@ void main() {
         const Shortcut('[', ctrl: true): Command.commentBox,
         const Shortcut(']', ctrl: true): Command.description,
         const Shortcut(';'): Command.thumbnailChannel,
-        const Shortcut('='): Command.videoChannel,
+        const Shortcut('+'): Command.videoChannel,
         const Shortcut(r'\'): Command.playerFocus,
-        const Shortcut('w'): Command.pictureInPicture,
+        const Shortcut('W'): Command.pictureInPicture,
         // New ones.
         const Shortcut(' '): Command.shortsPlayback,
       };
@@ -91,8 +92,11 @@ void main() {
       expect(commandFor(const Shortcut('q', ctrl: true), isMac: true), isNull);
     });
 
-    test('Other modifiers don\'t match, e.g. ⌘ + V (paste) isn\'t a like', () {
-      expect(commandFor(const Shortcut('v', meta: true), isMac: true), isNull);
+    test('Other modifiers don\'t match, e.g. ⌘ + ⇧ + V isn\'t a like', () {
+      expect(commandFor(const Shortcut('V', meta: true), isMac: true), isNull);
+      for (final String key in <String>['v', '=', 'w']) {
+        expect(commandFor(Shortcut(key)), isNull, reason: '$key without Shift');
+      }
       expect(commandFor(const Shortcut('Z', ctrl: true)), isNull);
       expect(commandFor(const Shortcut('z')), isNull, reason: 'without Shift');
     });
@@ -106,7 +110,7 @@ void main() {
         commandFor(const Shortcut('k', alt: true), keymap: keymap),
         Command.like,
       );
-      expect(commandFor(const Shortcut('v'), keymap: keymap), isNull);
+      expect(commandFor(const Shortcut('V'), keymap: keymap), isNull);
       expect(commandFor(const Shortcut('n'), keymap: keymap), isNull);
     });
   });
@@ -180,7 +184,7 @@ void main() {
 
     test('A command keeping its own shortcut is fine', () {
       expect(
-        defaults.problemWith(Command.like, const Shortcut('v'), isMac: false),
+        defaults.problemWith(Command.like, const Shortcut('V'), isMac: false),
         isNull,
       );
     });

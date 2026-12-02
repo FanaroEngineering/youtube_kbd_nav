@@ -119,7 +119,7 @@ void main() {
       press('Escape');
       await settle();
 
-      expect(shortcutText(Command.like), 'V');
+      expect(shortcutText(Command.like), 'Shift + V');
       expect(storage.saves, 0);
     });
 
@@ -163,7 +163,7 @@ void main() {
       buttonOf(Command.like, 'reset').click();
       await settle();
 
-      expect(shortcutText(Command.like), 'V');
+      expect(shortcutText(Command.like), 'Shift + V');
       expect(storage.stored.isAllDefault, true);
     });
 
@@ -177,7 +177,7 @@ void main() {
       await settle();
 
       expect(storage.stored.isAllDefault, true);
-      expect(shortcutText(Command.like), 'V');
+      expect(shortcutText(Command.like), 'Shift + V');
       expect(shortcutText(Command.home), 'Q');
     });
 

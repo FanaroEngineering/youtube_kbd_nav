@@ -90,7 +90,14 @@ enum Command {
     CommandGroup.videoPage,
     Shortcut('u'),
   ),
-  like('like', 'Like the video', CommandGroup.videoPage, Shortcut('v')),
+  like(
+    'like',
+    'Like the video',
+    CommandGroup.videoPage,
+    // Shift + V, like the next few, to stay clear of other extensions'
+    // shortcuts.
+    Shortcut('V'),
+  ),
   dislike(
     'dislike',
     'Dislike the video',
@@ -120,7 +127,7 @@ enum Command {
     'video-channel',
     "Go to the video's channel",
     CommandGroup.videoPage,
-    Shortcut('='),
+    Shortcut('+'), // Shift + = on most keyboards
     opensPage: true,
   ),
   playerFocus(
@@ -133,7 +140,7 @@ enum Command {
     'picture-in-picture',
     'Toggle Picture-in-Picture',
     CommandGroup.videoPage,
-    Shortcut('w'),
+    Shortcut('W'),
   ),
 
   shortsPlayback(

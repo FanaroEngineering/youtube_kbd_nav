@@ -27,7 +27,7 @@ void main() {
 
     document.body!
       ..dispatchEvent(keyDown(' '))
-      ..dispatchEvent(keyDown('v'));
+      ..dispatchEvent(keyDown('V', shift: true));
     expect(short.paused, true, reason: 'not on Shorts yet');
     expect(likes(), 0, reason: 'not on Shorts yet');
 
@@ -42,7 +42,7 @@ void main() {
     document.body!.dispatchEvent(keyDown(' '));
     expect(short.paused, true);
 
-    document.body!.dispatchEvent(keyDown('v'));
+    document.body!.dispatchEvent(keyDown('V', shift: true));
     expect(likes(), 1);
 
     // Spaces typed in a text field stay spaces.
