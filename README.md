@@ -176,8 +176,8 @@ If, due to a mistake, the table below isn't working as expected, go to the [`lib
 | Default Shortcut                   | Action                                                  |
 | ---------------------------------- | ------------------------------------------------------- |
 | <kbd>Ctrl</kbd> + <kbd>/</kbd>     | Toggle the whole extension<sup>7</sup>                  |
-| <kbd>z</kbd>                       | Cycle forwards on the thumbnails                        |
-| <kbd>x</kbd>                       | Cycle backwards on the thumbnails                       |
+| <kbd>Shift</kbd> + <kbd>z</kbd>    | Cycle forwards on the thumbnails                        |
+| <kbd>Shift</kbd> + <kbd>x</kbd>    | Cycle backwards on the thumbnails                       |
 | <kbd>Enter</kbd>                   | Navigate to the selected thumbnail                      |
 | <kbd>Ctrl</kbd> + <kbd>Enter</kbd> | Open a new tab for the selected thumbnail               |
 | <kbd>q</kbd>                       | YouTube Home                                            |
