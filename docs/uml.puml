@@ -3,33 +3,52 @@ set namespaceSeparator ::
 
 class "youtube_kbd_nav::src::components::autoplay.dart::Autoplay" {
   {static} -String _buttonId
-  {static} -String _playerSelectors
   {static} -String _svgNamespace
+  {static} -String _videoPlayer
+  {static} -String _shortsPlayer
   {static} -String _playIcon
   {static} -String _crossedOutIcon
+  {static} -String _shortsIconStyle
   {static} -int _haveFutureData
+  {static} -Duration _openingTime
   -Document _document
   -void Function(bool) _onToggle
   -bool _isOn
+  -String _player
   -String? _openedVideo
   -bool _pausesNextStart
+  -bool _wasPaused
+  -bool _isOpened
+  -Timer? _openingTimer
+  -bool _hasLoaded
   -bool _hasEnded
+  -HTMLElement? _button
+  -String? _buttonPlayer
+  -MutationObserver? _controlsObserver
   +bool isOn
   -HTMLVideoElement? _video
-  -Element? _button
-  -Element? _controls
+  {static} -String _playerOf()
   -bool _isInPlayer()
   +void listen()
   -void _onPlaying()
+  -void _paused()
+  +void pageOpening()
   +void pageOpened()
   +void showButton()
   +void removeButton()
+  -Element? _controlsOf()
+  -void _placeButton()
+  -HTMLElement _newButton()
   -Element _icon()
   -void _updateButton()
 }
 
 "youtube_kbd_nav::src::components::autoplay.dart::Autoplay" o-- "web::Document"
+"youtube_kbd_nav::src::components::autoplay.dart::Autoplay" o-- "dart::async::Timer"
+"youtube_kbd_nav::src::components::autoplay.dart::Autoplay" o-- "web::HTMLElement"
+"youtube_kbd_nav::src::components::autoplay.dart::Autoplay" o-- "web::MutationObserver"
 "youtube_kbd_nav::src::components::autoplay.dart::Autoplay" ..> "youtube_kbd_nav::src::components::url_handler.dart::UrlHandler"
+"youtube_kbd_nav::src::components::autoplay.dart::Autoplay" ..> "youtube_kbd_nav::src::components::shorts.dart::Shorts"
 
 class "youtube_kbd_nav::src::components::cycle.dart::Cycle" {
   +int total
@@ -251,6 +270,8 @@ class "youtube_kbd_nav::src::kbd.dart::Kbd" {
   -Future<void> _loadAutoplay()
   -void _saveAutoplay()
   -void _openPage()
+  -void _pageOpened()
+  {static} -String? _destination()
   -void _toggleExtension()
   -void _handleKeyboardEvent()
   -void _completeReset()
