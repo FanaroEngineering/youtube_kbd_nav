@@ -1,6 +1,36 @@
 @startuml youtube_kbd_nav
 set namespaceSeparator ::
 
+class "youtube_kbd_nav::src::components::autoplay.dart::Autoplay" {
+  {static} -String _buttonId
+  {static} -String _playerSelectors
+  {static} -String _svgNamespace
+  {static} -String _playIcon
+  {static} -String _crossedOutIcon
+  {static} -int _haveFutureData
+  -Document _document
+  -void Function(bool) _onToggle
+  -bool _isOn
+  -String? _openedVideo
+  -bool _pausesNextStart
+  -bool _hasEnded
+  +bool isOn
+  -HTMLVideoElement? _video
+  -Element? _button
+  -Element? _controls
+  -bool _isInPlayer()
+  +void listen()
+  -void _onPlaying()
+  +void pageOpened()
+  +void showButton()
+  +void removeButton()
+  -Element _icon()
+  -void _updateButton()
+}
+
+"youtube_kbd_nav::src::components::autoplay.dart::Autoplay" o-- "web::Document"
+"youtube_kbd_nav::src::components::autoplay.dart::Autoplay" ..> "youtube_kbd_nav::src::components::url_handler.dart::UrlHandler"
+
 class "youtube_kbd_nav::src::components::cycle.dart::Cycle" {
   +int total
   +int max
@@ -166,6 +196,7 @@ class "youtube_kbd_nav::src::components::url_handler.dart::UrlHandler" {
   {static} -String _playlistTags
   {static} +String tags()
   {static} +bool isVideo()
+  {static} +String? videoId()
   {static} +bool isShorts()
   {static} +bool isPlaylist()
   {static} +bool isWatchLater()
@@ -202,6 +233,9 @@ class "youtube_kbd_nav::src::kbd.dart::Kbd" {
   -Playlist _playlist
   -Shorts _shorts
   -Logo _logo
+  -Autoplay _autoplay
+  -AutoplayStorage? _autoplayStorage
+  -Future<void> _autoplayLoaded
   -bool _onSwitch
   -Keymap _keymap
   {static} -bool _isMac
@@ -212,7 +246,11 @@ class "youtube_kbd_nav::src::kbd.dart::Kbd" {
   -(Player, PlayerFocusLock)? _playerFocus
   -VideoActions? _videoActions
   -void _initialLogo()
+  -void _start()
   -void _loadShortcuts()
+  -Future<void> _loadAutoplay()
+  -void _saveAutoplay()
+  -void _openPage()
   -void _toggleExtension()
   -void _handleKeyboardEvent()
   -void _completeReset()
@@ -232,8 +270,9 @@ class "youtube_kbd_nav::src::kbd.dart::Kbd" {
 "youtube_kbd_nav::src::kbd.dart::Kbd" o-- "youtube_kbd_nav::src::components::playlist.dart::Playlist"
 "youtube_kbd_nav::src::kbd.dart::Kbd" o-- "youtube_kbd_nav::src::components::shorts.dart::Shorts"
 "youtube_kbd_nav::src::kbd.dart::Kbd" o-- "youtube_kbd_nav::src::components::logo.dart::Logo"
+"youtube_kbd_nav::src::kbd.dart::Kbd" o-- "youtube_kbd_nav::src::components::autoplay.dart::Autoplay"
 "youtube_kbd_nav::src::kbd.dart::Kbd" o-- "youtube_kbd_nav::src::shortcuts::keymap.dart::Keymap"
-"youtube_kbd_nav::src::kbd.dart::Kbd" ..> "youtube_kbd_nav::src::shortcuts::shortcut_storage.dart::ShortcutStorage"
+"youtube_kbd_nav::src::kbd.dart::Kbd" ..> SettingStorage
 
 class "youtube_kbd_nav::src::shortcuts::shortcut.dart::Shortcut" {
   +String key
@@ -304,33 +343,49 @@ class "youtube_kbd_nav::src::shortcuts::keymap.dart::NewTabModifierReserved"
 "youtube_kbd_nav::src::shortcuts::keymap.dart::Keymap" ..> "youtube_kbd_nav::src::shortcuts::keymap.dart::CommandMatch"
 "youtube_kbd_nav::src::shortcuts::keymap.dart::Keymap" ..> "youtube_kbd_nav::src::shortcuts::keymap.dart::ShortcutProblem"
 
-interface "youtube_kbd_nav::src::shortcuts::shortcut_storage.dart::ShortcutStorage" {
-  +Future<Keymap> load()
+interface "youtube_kbd_nav::src::settings::setting_storage.dart::SettingStorage<T>" as SettingStorage {
+  +Future<T> load()
   +Future<void> save()
   +void onChange()
 }
 
-class "youtube_kbd_nav::src::shortcuts::shortcut_storage.dart::ChromeShortcutStorage" {
-  {static} -String _storageKey
+note right of SettingStorage
+  ShortcutStorage = SettingStorage<Keymap>
+  AutoplayStorage = SettingStorage<bool>
+end note
+
+class "youtube_kbd_nav::src::settings::setting_storage.dart::ChromeSettingStorage<T>" as ChromeSettingStorage {
+  -String _key
+  -T Function(JSAny?) _decode
+  -JSAny Function(T) _encode
+  {static} -bool _isAvailable
   -String? _lastError
-  {static} +ChromeShortcutStorage? available()
-  +Future<Keymap> load()
+  {static} +ChromeSettingStorage<Keymap>? shortcuts()
+  {static} +ChromeSettingStorage<bool>? autoplay()
+  +Future<T> load()
   +Future<void> save()
   +void onChange()
   {static} -Keymap _keymapFrom()
+  {static} -JSAny _keymapToJs()
+  {static} -bool _autoplayFrom()
+  {static} -JSAny _autoplayToJs()
 }
 
-"youtube_kbd_nav::src::shortcuts::shortcut_storage.dart::ShortcutStorage" <|.. "youtube_kbd_nav::src::shortcuts::shortcut_storage.dart::ChromeShortcutStorage"
+SettingStorage <|.. ChromeSettingStorage
 
 class "youtube_kbd_nav::src::options::options_page.dart::OptionsPage" {
   -Element _root
   -ShortcutStorage? _storage
+  -AutoplayStorage? _autoplayStorage
   -bool _isMac
   -Document _document
   -Keymap _keymap
+  -bool _autoplay
   -Command? _recording
   -bool _rendering
   +Future<void> start()
+  -Future<void> _loadAutoplay()
+  -Future<void> _changeAutoplay()
   -Future<void> _change()
   -void _startRecording()
   -void _cancelRecording()
@@ -339,13 +394,14 @@ class "youtube_kbd_nav::src::options::options_page.dart::OptionsPage" {
   -void _render()
   -String? _selectorOfFocused()
   -void _renderContents()
+  -Element _playback()
   -Element _group()
   -Element _row()
   -void _setStatus()
 }
 
 "youtube_kbd_nav::src::options::options_page.dart::OptionsPage" o-- "youtube_kbd_nav::src::shortcuts::keymap.dart::Keymap"
-"youtube_kbd_nav::src::options::options_page.dart::OptionsPage" o-- "youtube_kbd_nav::src::shortcuts::shortcut_storage.dart::ShortcutStorage"
+"youtube_kbd_nav::src::options::options_page.dart::OptionsPage" o-- SettingStorage
 
 class "youtube_kbd_nav::src::utils::popups.dart::Popups" {
   {static} -String _popupsQuery
