@@ -49,18 +49,23 @@
         </li>
         <li><a href="#13-available-shortcuts">1.3. Available Shortcuts</a></li>
         <li>
-          <a href="#14-natively-available-shortcuts-on-youtube"
-            >1.4. Natively Available Shortcuts on YouTube</a
+          <a href="#14-autoplay-when-opening-videos"
+            >1.4. Autoplay When Opening Videos</a
+          >
+        </li>
+        <li>
+          <a href="#15-natively-available-shortcuts-on-youtube"
+            >1.5. Natively Available Shortcuts on YouTube</a
           >
           <ul>
-            <li><a href="#141-playback">1.4.1. Playback</a></li>
-            <li><a href="#142-general">1.4.2. General</a></li>
+            <li><a href="#151-playback">1.5.1. Playback</a></li>
+            <li><a href="#152-general">1.5.2. General</a></li>
             <li>
-              <a href="#143-subtitle-and-closed-captions"
-                >1.4.3. Subtitle and Closed Captions</a
+              <a href="#153-subtitle-and-closed-captions"
+                >1.5.3. Subtitle and Closed Captions</a
               >
             </li>
-            <li><a href="#144-spherical-videos">1.4.4. Spherical Videos</a></li>
+            <li><a href="#154-spherical-videos">1.5.4. Spherical Videos</a></li>
           </ul>
         </li>
       </ul>
@@ -215,9 +220,19 @@ Some of these shortcuts (subscribing, adding to Watch Later and, on Shorts, the 
 [command_dart]: lib/src/shortcuts/command.dart
 [kbd_dart]: lib/src/kbd.dart
 
-### 1.4. Natively Available Shortcuts on YouTube
+### 1.4. Autoplay When Opening Videos
 
-#### 1.4.1. Playback
+YouTube starts playing a video as soon as you open it. To have the videos you open wait for you instead, turn autoplay off with the button that the extension adds to the player, next to YouTube's own Autoplay switch (a play icon, crossed out while autoplay is off), or with **Autoplay videos when opening them** in the extension's options.
+
+- Like the shortcuts, it's synced across your devices, and open YouTube tabs pick up the change right away.
+- A video that starts by itself once opened (or its ad) gets paused right away. Press <kbd>k</kbd>, or click play, to start it.
+- YouTube's own Autoplay, which plays the next video once one ends, keeps working. Turn it off with YouTube's switch.
+- It's only for video pages: Shorts still play by themselves.
+- Turning the whole extension off (<kbd>Ctrl</kbd> + <kbd>/</kbd> by default) leaves YouTube's autoplay as it is, and removes the button.
+
+### 1.5. Natively Available Shortcuts on YouTube
+
+#### 1.5.1. Playback
 
 | Shortcut                                                         | Action                                         |
 | ---------------------------------------------------------------- | ---------------------------------------------- |
@@ -232,7 +247,7 @@ Some of these shortcuts (subscribing, adding to Watch Later and, on Shorts, the 
 | Increase playback rate                                           | <kbd>></kbd> (<kbd>Shift</kbd> + <kbd>.</kbd>) |
 | Seek to specific point in the video (7 advances to 70% duration) | <kbd>0</kbd>...<kbd>9</kbd>                    |
 
-#### 1.4.2. General
+#### 1.5.2. General
 
 | Shortcut                           | Action         |
 | ---------------------------------- | -------------- |
@@ -242,7 +257,7 @@ Some of these shortcuts (subscribing, adding to Watch Later and, on Shorts, the 
 | Close miniplayer or current dialog | <kbd>Esc</kbd> |
 | Toggle mute                        | <kbd>m</kbd>   |
 
-#### 1.4.3. Subtitle and Closed Captions
+#### 1.5.3. Subtitle and Closed Captions
 
 | Shortcut                                               | Action       |
 | ------------------------------------------------------ | ------------ |
@@ -252,7 +267,7 @@ Some of these shortcuts (subscribing, adding to Watch Later and, on Shorts, the 
 | Rotate through font sizes (increasing)                 | <kbd>+</kbd> |
 | Rotate thorugh font sizes (decreasing)                 | <kbd>-</kbd> |
 
-#### 1.4.4. Spherical Videos
+#### 1.5.4. Spherical Videos
 
 | Shortcut  | Action                                 |
 | --------- | -------------------------------------- |
