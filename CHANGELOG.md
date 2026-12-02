@@ -1,3 +1,9 @@
+## Unreleased
+
+- Autoplay when opening videos now works on Shorts too: with it off, the Shorts you open, or scroll to, wait for you to start them (e.g. with <kbd>Space</kbd>, <kbd>k</kbd>, or a click on the Short).
+    - Its button is first among the Short's buttons at the top right. YouTube only shows a Short's controls once it has started, though.
+- On video pages, the button is now to the left of YouTube's own Autoplay switch.
+
 ## 1.5.0
 
 - Videos can now be kept from playing by themselves when you open them, with a new button in the player, next to YouTube's own Autoplay (a play icon, crossed out while autoplay is off), or in the options.
