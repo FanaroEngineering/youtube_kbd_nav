@@ -1,13 +1,8 @@
-## Unreleased
-
-- Autoplay when opening videos now works on Shorts too: with it off, the Shorts you open, or scroll to, wait for you to start them (e.g. with <kbd>Space</kbd>, <kbd>k</kbd>, or a click on the Short).
-    - Its button is first among the Short's buttons at the top right. YouTube only shows a Short's controls once it has started, though.
-- On video pages, the button is now to the left of YouTube's own Autoplay switch.
-
 ## 1.5.0
 
-- Videos can now be kept from playing by themselves when you open them, with a new button in the player, next to YouTube's own Autoplay (a play icon, crossed out while autoplay is off), or in the options.
-    - A video that starts by itself once opened (or its ad) gets paused right away, and plays once you start it (e.g. with <kbd>k</kbd>).
+- Videos and Shorts can now be kept from playing by themselves when you open them, with a new button in the player (a play icon, crossed out while autoplay is off), or in the options.
+    - On video pages, the button is to the left of YouTube's own Autoplay switch. On Shorts, it's first among the Short's buttons at the top right, though YouTube only shows a Short's controls once it has started.
+    - A video or Short that starts by itself once opened (or scrolled to), or its ad, gets paused right away, and plays once you start it (e.g. with <kbd>k</kbd>, or, on Shorts, <kbd>Space</kbd> or a click on the Short).
     - YouTube's own Autoplay, which plays the next video once one ends, still works.
     - Like the shortcuts, it's synced across your devices, and open YouTube tabs pick up the change right away.
     - The extension now starts with the page, so that a video that starts while the page loads is paused before it's heard.
