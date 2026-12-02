@@ -19,8 +19,10 @@ void main() {
     test('The default shortcuts', () {
       final Map<Shortcut, Command> previous = <Shortcut, Command>{
         const Shortcut('/', ctrl: true): Command.toggleExtension,
-        const Shortcut('z'): Command.nextThumbnail,
-        const Shortcut('x'): Command.previousThumbnail,
+        // Were z and x, which other extensions use too (e.g. Video Speed
+        // Controller).
+        const Shortcut('Z'): Command.nextThumbnail,
+        const Shortcut('X'): Command.previousThumbnail,
         const Shortcut('Enter'): Command.openThumbnail,
         const Shortcut('q'): Command.home,
         const Shortcut('h'): Command.history,
@@ -91,8 +93,8 @@ void main() {
 
     test('Other modifiers don\'t match, e.g. ⌘ + V (paste) isn\'t a like', () {
       expect(commandFor(const Shortcut('v', meta: true), isMac: true), isNull);
-      expect(commandFor(const Shortcut('z', ctrl: true)), isNull);
-      expect(commandFor(const Shortcut('Z')), isNull);
+      expect(commandFor(const Shortcut('Z', ctrl: true)), isNull);
+      expect(commandFor(const Shortcut('z')), isNull, reason: 'without Shift');
     });
 
     test('Customized and turned off shortcuts', () {
@@ -121,7 +123,7 @@ void main() {
 
     test('Taken shortcuts', () {
       expect(
-        defaults.problemWith(Command.like, const Shortcut('z'), isMac: false),
+        defaults.problemWith(Command.like, const Shortcut('Z'), isMac: false),
         isA<ShortcutTaken>().having(
           (ShortcutTaken taken) => taken.command,
           'command',
@@ -218,6 +220,18 @@ void main() {
         }),
         defaults.withShortcut(Command.dislike, const Shortcut('d')),
       );
+    });
+
+    test("A default that's also one of the user's own shortcuts (e.g. once "
+        'it changes) gives way to it', () {
+      final Keymap keymap = Keymap.fromJson(<String, Object?>{
+        'like': const Shortcut('Z').toJson(),
+      });
+
+      expect(commandFor(const Shortcut('Z'), keymap: keymap), Command.like);
+      expect(keymap[Command.nextThumbnail], isNull, reason: 'turned off');
+      expect(keymap[Command.previousThumbnail], const Shortcut('X'));
+      expect(Keymap.fromJson(keymap.toJson()), keymap);
     });
   });
 }

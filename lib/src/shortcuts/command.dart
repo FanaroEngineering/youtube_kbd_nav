@@ -32,13 +32,14 @@ enum Command {
     'next-thumbnail',
     'Select the next thumbnail',
     CommandGroup.thumbnails,
-    Shortcut('z'),
+    // Shift + Z: z and x were also used by other extensions.
+    Shortcut('Z'),
   ),
   previousThumbnail(
     'previous-thumbnail',
     'Select the previous thumbnail',
     CommandGroup.thumbnails,
-    Shortcut('x'),
+    Shortcut('X'),
   ),
   openThumbnail(
     'open-thumbnail',

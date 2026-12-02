@@ -8,8 +8,6 @@ import 'package:web/web.dart'
         HTMLElement,
         HTMLImageElement,
         HTMLInputElement,
-        KeyboardEvent,
-        KeyboardEventInit,
         document;
 import 'package:youtube_kbd_nav/src/utils/dom.dart';
 import 'package:youtube_kbd_nav/youtube_kbd_nav.dart' show Kbd;
@@ -18,12 +16,9 @@ import 'utils.dart';
 
 /// The test page isn't on YouTube, so `Kbd` treats it like YouTube's home page.
 void main() {
-  void press(String key, {bool ctrlKey = false, EventTarget? on}) =>
+  void press(String key, {bool ctrl = false, EventTarget? on}) =>
       (on ?? document.body!).dispatchEvent(
-        KeyboardEvent(
-          'keydown',
-          KeyboardEventInit(key: key, ctrlKey: ctrlKey, bubbles: true),
-        ),
+        keyDown(key, ctrl: ctrl, shift: key != key.toLowerCase()),
       );
 
   List<String> highlightedLinks() => <String>[
@@ -44,29 +39,32 @@ void main() {
     expect((logo()! as HTMLImageElement).src, endsWith('/favicon.svg'));
 
     press('z');
-    press('z');
+    expect(highlightedLinks(), <String>[], reason: 'Shift + Z');
+
+    press('Z');
+    press('Z');
     expect(highlightedLinks(), <String>['/watch?v=second']);
 
-    press('x');
+    press('X');
     expect(highlightedLinks(), <String>['/watch?v=first']);
 
     // Typing in an input doesn't trigger the shortcuts.
     final HTMLInputElement input = find('input') as HTMLInputElement..focus();
-    press('z', on: input);
+    press('Z', on: input);
     expect(highlightedLinks(), <String>['/watch?v=first']);
     input.blur();
 
     // Turning the extension off removes its logo and highlights, and
     // disables the shortcuts.
-    press('/', ctrlKey: true);
+    press('/', ctrl: true);
     expect(logo(), isNull);
     expect(highlightedLinks(), <String>[]);
-    press('z');
+    press('Z');
     expect(highlightedLinks(), <String>[]);
 
-    press('/', ctrlKey: true);
+    press('/', ctrl: true);
     expect(logo(), isNotNull);
-    press('z');
+    press('Z');
     expect(highlightedLinks(), <String>['/watch?v=first']);
   });
 }

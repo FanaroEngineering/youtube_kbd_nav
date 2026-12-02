@@ -127,7 +127,7 @@ void main() {
       await open();
 
       buttonOf(Command.like, 'shortcut').click();
-      press('z');
+      press('Z', shift: true);
       await settle();
 
       expect(status(), contains('already used to “Select the next thumbnail”'));

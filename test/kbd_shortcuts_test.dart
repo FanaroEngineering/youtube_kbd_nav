@@ -18,7 +18,9 @@ void main() {
   ];
 
   void press(String key, {bool ctrl = false, bool meta = false}) =>
-      document.body!.dispatchEvent(keyDown(key, ctrl: ctrl, meta: meta));
+      document.body!.dispatchEvent(
+        keyDown(key, ctrl: ctrl, shift: key != key.toLowerCase(), meta: meta),
+      );
 
   test('Customized shortcuts, and their changes', () async {
     mount(pageHtml);
@@ -32,16 +34,16 @@ void main() {
     // Lets the shortcuts load.
     await Future<void>.delayed(Duration.zero);
 
-    press('z');
-    expect(highlightedLinks(), <String>[], reason: 'z was replaced');
+    press('Z');
+    expect(highlightedLinks(), <String>[], reason: 'Shift + Z was replaced');
 
     document.body!.dispatchEvent(keyDown('j', alt: true));
     expect(highlightedLinks(), <String>['/watch?v=first']);
 
-    press('x');
+    press('X');
     expect(highlightedLinks(), <String>[
       '/watch?v=first',
-    ], reason: 'x was turned off');
+    ], reason: 'Shift + X was turned off');
 
     // E.g. from the options page, while YouTube is open.
     storage.changeTo(
@@ -52,11 +54,13 @@ void main() {
     );
     press('p');
     expect(highlightedLinks(), <String>['/watch?v=second']);
-    press('x');
-    expect(highlightedLinks(), <String>['/watch?v=first'], reason: 'x is back');
+    press('X');
+    expect(highlightedLinks(), <String>[
+      '/watch?v=first',
+    ], reason: 'Shift + X is back');
 
-    // Extra modifiers don't trigger shortcuts anymore, e.g. Ctrl + X (cut).
-    press('x', ctrl: true);
+    // Extra modifiers don't trigger shortcuts anymore, e.g. Ctrl + Shift + X.
+    press('X', ctrl: true);
     expect(highlightedLinks(), <String>['/watch?v=first']);
   });
 }

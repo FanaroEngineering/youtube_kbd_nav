@@ -160,7 +160,22 @@ class Keymap {
         if (shortcut != null) keymap = keymap.withShortcut(command, shortcut);
       }
     }
-    return keymap;
+    return keymap._withoutClashingDefaults();
+  }
+
+  /// Turns off the default shortcuts that are also one of the user's own
+  /// (e.g. once a default changes), which would otherwise take it over.
+  Keymap _withoutClashingDefaults() {
+    final Set<Shortcut?> own = <Shortcut?>{
+      for (final Command command in Command.values)
+        if (!isDefault(command)) _shortcuts[command],
+    }..remove(null);
+    return Keymap._(<Command, Shortcut?>{
+      for (final Command command in Command.values)
+        command: isDefault(command) && own.contains(_shortcuts[command])
+            ? null
+            : _shortcuts[command],
+    });
   }
 
   @override
