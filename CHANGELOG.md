@@ -1,3 +1,7 @@
+## Unreleased
+
+- The autoplay button now looks like the player's other buttons: a filled play icon, crossed out with a gap around the line. On Shorts, it no longer has a darker circle of its own, and shows a light one when hovered, like the buttons next to it.
+
 ## 1.5.0
 
 - Videos and Shorts can now be kept from playing by themselves when you open them, with a new button in the player (a play icon, crossed out while autoplay is off), or in the options.
