@@ -1,21 +1,17 @@
-## Unreleased
+## 1.5.0
 
+- Videos and Shorts can now be kept from playing by themselves when you open them, with a new button in the player (a play icon, crossed out while autoplay is off), or in the options.
+    - On video pages, the button is to the left of YouTube's own Autoplay switch. On Shorts, it's first among the Short's buttons at the top right, looking like the buttons next to it, though YouTube only shows a Short's controls once it has started.
+    - A video or Short that starts by itself once opened (or scrolled to), or its ad, gets paused right away, and plays once you start it (e.g. with <kbd>k</kbd>, or, on Shorts, <kbd>Space</kbd> or a click on the Short).
+    - YouTube's own Autoplay, which plays the next video once one ends, still works.
+    - Like the shortcuts, it's synced across your devices, and open YouTube tabs pick up the change right away.
+    - The extension now starts with the page, so that a video that starts while the page loads is paused before it's heard.
 - Some shortcuts now use <kbd>Shift</kbd>:
     - Cycling through the thumbnails is now <kbd>Shift</kbd> + <kbd>z</kbd> and <kbd>Shift</kbd> + <kbd>x</kbd>, instead of <kbd>z</kbd> and <kbd>x</kbd>, which other extensions use too.
     - Liking the video is now <kbd>Shift</kbd> + <kbd>v</kbd>, instead of <kbd>v</kbd>.
     - Going to the video's channel is now <kbd>+</kbd> (<kbd>Shift</kbd> + <kbd>=</kbd> on most keyboards), instead of <kbd>=</kbd>.
     - Picture-in-Picture is now <kbd>Shift</kbd> + <kbd>w</kbd>, instead of <kbd>w</kbd>.
     - If you had given one of your own shortcuts to one of these, it keeps it, and the default shortcut that would take it is turned off instead (you can give that one another shortcut in the options).
-- The autoplay button now looks like the player's other buttons: a filled play icon, crossed out with a gap around the line. On Shorts, it no longer has a darker circle of its own, and shows a light one when hovered, like the buttons next to it.
-
-## 1.5.0
-
-- Videos and Shorts can now be kept from playing by themselves when you open them, with a new button in the player (a play icon, crossed out while autoplay is off), or in the options.
-    - On video pages, the button is to the left of YouTube's own Autoplay switch. On Shorts, it's first among the Short's buttons at the top right, though YouTube only shows a Short's controls once it has started.
-    - A video or Short that starts by itself once opened (or scrolled to), or its ad, gets paused right away, and plays once you start it (e.g. with <kbd>k</kbd>, or, on Shorts, <kbd>Space</kbd> or a click on the Short).
-    - YouTube's own Autoplay, which plays the next video once one ends, still works.
-    - Like the shortcuts, it's synced across your devices, and open YouTube tabs pick up the change right away.
-    - The extension now starts with the page, so that a video that starts while the page loads is paused before it's heard.
 - The options page is now "YouTube Kbd Nav Options", with the new setting above the shortcuts.
 
 ## 1.4.0
