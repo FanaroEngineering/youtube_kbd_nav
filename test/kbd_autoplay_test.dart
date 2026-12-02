@@ -1,8 +1,17 @@
 import 'dart:async' show Future;
+import 'dart:js_interop' show NullableObjectUtilExtension;
 
 import 'package:test/test.dart' show addTearDown, expect, isNull, test;
 import 'package:web/web.dart'
-    show Element, Event, HTMLElement, HTMLVideoElement, document, window;
+    show
+        CustomEvent,
+        CustomEventInit,
+        Element,
+        Event,
+        HTMLElement,
+        HTMLVideoElement,
+        document,
+        window;
 import 'package:youtube_kbd_nav/youtube_kbd_nav.dart' show Kbd;
 
 import 'utils.dart';
@@ -25,13 +34,28 @@ void main() {
     await settle();
   }
 
-  test('Autoplay when opening videos, with its button and setting', () async {
+  /// YouTube starting to open the page at [url], which it says in its event.
+  Future<void> startNavigatingTo(String url) async {
+    window.dispatchEvent(
+      CustomEvent(
+        'yt-navigate-start',
+        CustomEventInit(detail: <String, String>{'url': url}.jsify()),
+      ),
+    );
+    await settle();
+  }
+
+  test('Autoplay when opening videos and Shorts, with its button and '
+      'setting', () async {
     final String testPageUrl = window.location.href;
     window.history.pushState(null, '', '/watch?v=first');
     addTearDown(() => window.history.replaceState(null, '', testPageUrl));
     mount(videoPlayerHtml);
+    mount(shortsPlayerHtml);
     final HTMLVideoElement video =
         find('#movie_player video') as HTMLVideoElement;
+    final HTMLVideoElement short =
+        find('#shorts-player video') as HTMLVideoElement;
     final FakeSettingStorage<bool> autoplay = FakeSettingStorage<bool>(false);
     Element? button() => document.querySelector('#youtube-kbd-nav-autoplay');
     String? label() => button()?.getAttribute('aria-label');
@@ -39,6 +63,7 @@ void main() {
     Kbd(autoplayStorage: autoplay);
     await settle();
     expect(label(), 'Autoplay when opening videos is off');
+    expect(button()!.nextElementSibling, find('.ytp-autonav-toggle'));
 
     startPlaying(video);
     expect(video.paused, true, reason: 'the first page');
@@ -70,5 +95,15 @@ void main() {
     press('/', ctrl: true);
     expect(label(), 'Autoplay when opening videos is off');
     expect(video.paused, false, reason: "turning it on doesn't pause");
+
+    // A Short, which can start before YouTube's done opening it.
+    await startNavigatingTo('/shorts/fifth');
+    startPlaying(short);
+    expect(short.paused, true, reason: 'a Short');
+    await navigateTo('/shorts/fifth');
+    startPlaying(short, loads: false);
+    expect(short.paused, true, reason: 'started again by YouTube');
+    expect(find('#right-controls').firstElementChild, button());
+    expect(document.querySelectorAll('#youtube-kbd-nav-autoplay').length, 1);
   });
 }

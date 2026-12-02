@@ -1,8 +1,17 @@
 import 'dart:async' show Future, Timer, unawaited;
 import 'dart:js_interop'
-    show FunctionToJSExportedDartFunction, JSPromiseToFuture;
+    show
+        FunctionToJSExportedDartFunction,
+        JSAny,
+        JSObject,
+        JSPromiseToFuture,
+        JSString,
+        JSStringToString,
+        NullableObjectUtilExtension;
+import 'dart:js_interop_unsafe' show JSObjectUnsafeUtilExtension;
 
-import 'package:web/web.dart' show Event, KeyboardEvent, document, window;
+import 'package:web/web.dart'
+    show CustomEvent, Event, KeyboardEvent, document, window;
 
 import 'components/autoplay.dart' show Autoplay;
 import 'components/cycle.dart' show Cycle;
@@ -79,6 +88,12 @@ class Kbd {
     );
     _autoplay.listen();
     _openPage(isFirstPage: true);
+    // As soon as YouTube starts opening a page, since Shorts can start
+    // playing before it's done.
+    window.addEventListener(
+      'yt-navigate-start',
+      ((Event event) => _openPage(url: _destination(event))).toJS,
+    );
 
     if (document.readyState == 'loading') {
       document.addEventListener(
@@ -106,7 +121,7 @@ class Kbd {
       'yt-navigate-finish',
       ((Event _) {
         _completeReset();
-        _openPage();
+        _pageOpened();
       }).toJS,
     );
     document.body?.addEventListener(
@@ -143,13 +158,39 @@ class Kbd {
   void _saveAutoplay(bool isOn) =>
       unawaited(_autoplayStorage?.save(isOn).catchError((Object _) {}));
 
+  /// YouTube started opening the page at [url], or else the current one.
+  ///
   /// Not when the extension is turned on, which would pause the video being
   /// watched.
-  void _openPage({bool isFirstPage = false}) => unawaited(
-    _autoplayLoaded.then((_) {
-      if (_onSwitch) _autoplay.pageOpened(_url, isFirstPage: isFirstPage);
-    }),
-  );
+  void _openPage({String? url, bool isFirstPage = false}) {
+    final String page = url ?? _url;
+    unawaited(
+      _autoplayLoaded.then((_) {
+        if (_onSwitch) _autoplay.pageOpening(page, isFirstPage: isFirstPage);
+      }),
+    );
+  }
+
+  /// YouTube's done opening the current page.
+  void _pageOpened() {
+    final String page = _url;
+    unawaited(
+      _autoplayLoaded.then((_) {
+        if (_onSwitch) _autoplay.pageOpened(page);
+      }),
+    );
+  }
+
+  /// Where one of YouTube's navigations is going (e.g. `/shorts/<id>`), as
+  /// its `yt-navigate-start` tells.
+  static String? _destination(Event event) {
+    final JSAny? detail = (event as CustomEvent).detail;
+    if (detail == null || !detail.isA<JSObject>()) return null;
+    final JSAny? url = (detail as JSObject)['url'];
+    return url != null && url.isA<JSString>()
+        ? UrlHandler.prefixedLink((url as JSString).toDart)
+        : null;
+  }
 
   void _toggleExtension() {
     _onSwitch = !_onSwitch;
@@ -188,8 +229,8 @@ class Kbd {
       focusLock.lockAndRefocus();
       player.decoratePlayer();
     }
-    if (_onSwitch && _isVideo) {
-      _autoplay.showButton();
+    if (_onSwitch && (_isVideo || _isShorts)) {
+      _autoplay.showButton(_url);
     } else {
       _autoplay.removeButton();
     }

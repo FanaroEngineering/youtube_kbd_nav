@@ -146,12 +146,14 @@ void main() {
     });
   });
 
-  test('Video IDs, of video pages only', () {
+  test('Video IDs, of video pages and Shorts', () {
     expect(
       UrlHandler.videoId('https://www.youtube.com/watch?v=code&list=WL&t=42s'),
       'code',
     );
-    expect(UrlHandler.videoId('https://www.youtube.com/shorts/code'), isNull);
+    expect(UrlHandler.videoId('https://www.youtube.com/shorts/code'), 'code');
+    expect(UrlHandler.videoId('/shorts/code?feature=share'), 'code');
+    expect(UrlHandler.videoId('https://www.youtube.com/shorts/'), isNull);
     expect(UrlHandler.videoId('https://www.youtube.com/'), isNull);
   });
 }

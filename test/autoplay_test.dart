@@ -1,7 +1,8 @@
-import 'dart:js_interop' show JSPromiseToFuture;
+import 'dart:async' show Future;
+import 'dart:js_interop' show JSPromiseToFuture, StringToJSString;
 
 import 'package:test/test.dart'
-    show equals, expect, group, isNull, setUp, tearDown, test;
+    show equals, expect, group, isNotNull, isNull, setUp, tearDown, test;
 import 'package:web/web.dart'
     show
         CanvasRenderingContext2D,
@@ -18,11 +19,19 @@ import 'package:youtube_kbd_nav/youtube_kbd_nav.dart' show Autoplay;
 import 'utils.dart';
 
 void main() {
-  const String videoPage = 'https://www.youtube.com/watch?v=';
+  const String videoPage = 'https://www.youtube.com/watch?v=',
+      shortsPage = 'https://www.youtube.com/shorts/';
+
+  /// A bit more than how long YouTube can still start the video again, once
+  /// it's done opening the page.
+  const Duration openingTime = Duration(milliseconds: 1100);
 
   late HTMLVideoElement video;
   late List<bool> toggles;
   late Autoplay autoplay;
+
+  /// Lets the button's observer see YouTube's changes to the page.
+  Future<void> settle() => Future<void>.delayed(Duration.zero);
 
   setUp(() {
     mount(videoPlayerHtml);
@@ -33,57 +42,116 @@ void main() {
 
   // The document outlives each test, and so do the listeners of its
   // `Autoplay`, which pressing a key leaves alone.
-  tearDown(() => document.dispatchEvent(keyDown('Shift')));
+  tearDown(() {
+    document.dispatchEvent(keyDown('Shift'));
+    autoplay.removeButton();
+  });
 
   group('Pausing |', () {
     test('Videos play by themselves while autoplay is on', () {
-      autoplay.pageOpened('${videoPage}a');
+      autoplay.pageOpening('${videoPage}a');
       startPlaying(video);
 
       expect(video.paused, false);
     });
 
-    test('With it off, an opened video is paused once it starts by itself, '
-        'and only then', () {
+    test(
+      'With it off, an opened video is paused each time it starts by '
+      "itself while YouTube's opening it, and only once afterwards",
+      () async {
+        autoplay
+          ..isOn = false
+          ..pageOpening('${videoPage}a');
+        startPlaying(video);
+        expect(video.paused, true);
+
+        // E.g. a Short opened from another page, which YouTube starts again.
+        autoplay.pageOpened('${videoPage}a');
+        startPlaying(video, loads: false);
+        expect(video.paused, true, reason: 'started again by YouTube');
+
+        await Future<void>.delayed(openingTime);
+        startPlaying(video, loads: false);
+        expect(video.paused, false, reason: 'e.g. with the media keys');
+      },
+    );
+
+    test("A video that only starts once YouTube's done opening its page is "
+        'paused once', () async {
+      // E.g. a video page, which YouTube's done opening before its video
+      // loads.
       autoplay
         ..isOn = false
         ..pageOpened('${videoPage}a');
+      await Future<void>.delayed(openingTime);
       startPlaying(video);
       expect(video.paused, true);
 
-      startPlaying(video);
+      startPlaying(video, loads: false);
       expect(video.paused, false);
+    });
+
+    test("Opening the next page right away doesn't cut its opening "
+        'short', () async {
+      autoplay
+        ..isOn = false
+        ..pageOpened('${shortsPage}a')
+        ..pageOpening('${shortsPage}b');
+      await Future<void>.delayed(openingTime);
+
+      mount(shortsPlayerHtml);
+      final HTMLVideoElement short =
+          find('#shorts-player video') as HTMLVideoElement;
+      startPlaying(short);
+      startPlaying(short, loads: false);
+      expect(short.paused, true, reason: 'still being opened');
     });
 
     test("YouTube's events for the same page don't count as opening it "
         'again', () {
       autoplay
         ..isOn = false
-        ..pageOpened('${videoPage}a');
+        ..pageOpening('${videoPage}a');
       startPlaying(video);
-      startPlaying(video);
+      document.body!.dispatchEvent(keyDown('k'));
+      startPlaying(video, loads: false);
 
-      autoplay.pageOpened('${videoPage}a');
+      autoplay
+        ..pageOpening('${videoPage}a&t=42s')
+        ..pageOpened('${videoPage}a');
       video.pause();
       startPlaying(video);
       expect(video.paused, false);
 
       autoplay
-        ..pageOpened('https://www.youtube.com/')
-        ..pageOpened('${videoPage}a');
+        ..pageOpening('https://www.youtube.com/')
+        ..pageOpening('${videoPage}a');
       startPlaying(video);
       expect(video.paused, true, reason: 'opened again, from another page');
+    });
+
+    test('Only once the player loads the video opened, rather than one that '
+        'was already playing', () {
+      autoplay
+        ..isOn = false
+        ..pageOpening('${videoPage}a');
+      // E.g. the miniplayer's, once it's expanded, after buffering.
+      startPlaying(video, loads: false);
+      expect(video.paused, false);
+
+      startPlaying(video);
+      expect(video.paused, true);
     });
 
     test('What plays once the user does something is theirs', () {
       autoplay.isOn = false;
 
-      autoplay.pageOpened('${videoPage}a');
+      autoplay.pageOpening('${videoPage}a');
       document.body!.dispatchEvent(keyDown('k'));
       startPlaying(video);
       expect(video.paused, false, reason: 'after a key');
 
-      autoplay.pageOpened('${videoPage}b');
+      autoplay.pageOpening('${videoPage}b');
       find('.ytp-subtitles-button').dispatchEvent(
         PointerEvent('pointerdown', PointerEventInit(bubbles: true)),
       );
@@ -94,11 +162,11 @@ void main() {
     test("YouTube's own Autoplay still plays the next video", () {
       autoplay
         ..isOn = false
-        ..pageOpened('${videoPage}a');
+        ..pageOpening('${videoPage}a');
       startPlaying(video);
 
       video.dispatchEvent(Event('ended'));
-      autoplay.pageOpened('${videoPage}b');
+      autoplay.pageOpening('${videoPage}b');
       startPlaying(video);
       expect(video.paused, false, reason: 'opened by YouTube');
 
@@ -106,24 +174,46 @@ void main() {
       find('.ytp-subtitles-button').dispatchEvent(
         PointerEvent('pointerdown', PointerEventInit(bubbles: true)),
       );
-      autoplay.pageOpened('${videoPage}c');
+      autoplay.pageOpening('${videoPage}c');
       startPlaying(video);
       expect(video.paused, true, reason: 'opened by the user');
     });
 
-    test("Only the player's video, and only on video pages", () {
+    test("Only the player's video, and only on video pages and Shorts", () {
       final HTMLVideoElement preview =
           (mount('<video id="preview" muted></video>').firstElementChild!
               as HTMLVideoElement);
       autoplay
         ..isOn = false
-        ..pageOpened('https://www.youtube.com/');
+        ..pageOpening('https://www.youtube.com/');
       startPlaying(video);
       expect(video.paused, false, reason: 'not a video page');
 
-      autoplay.pageOpened('${videoPage}a');
+      autoplay.pageOpening('${videoPage}a');
       startPlaying(preview);
       expect(preview.paused, false, reason: "e.g. a thumbnail's preview");
+      startPlaying(video);
+      expect(video.paused, true);
+    });
+
+    test("On Shorts, the Shorts' player's video", () {
+      mount(shortsPlayerHtml);
+      final HTMLVideoElement short =
+          find('#shorts-player video') as HTMLVideoElement;
+      video.pause();
+
+      autoplay
+        ..isOn = false
+        ..pageOpening('${shortsPage}a');
+      startPlaying(video);
+      expect(video.paused, false, reason: "the video pages' player");
+      startPlaying(short);
+      expect(short.paused, true);
+
+      short.play();
+      autoplay.pageOpening('${videoPage}a');
+      startPlaying(short);
+      expect(short.paused, false, reason: 'on a video page');
       startPlaying(video);
       expect(video.paused, true);
     });
@@ -146,10 +236,10 @@ void main() {
       // video for a moment.
       autoplay
         ..isOn = false
-        ..pageOpened('${videoPage}a');
+        ..pageOpening('${videoPage}a');
       expect(video.paused, false);
 
-      autoplay.pageOpened('${videoPage}b', isFirstPage: true);
+      autoplay.pageOpening('${videoPage}b', isFirstPage: true);
       expect(video.paused, true);
     });
   });
@@ -159,20 +249,24 @@ void main() {
 
     String? label() => button()?.getAttribute('aria-label');
 
+    int buttons() =>
+        document.querySelectorAll('#youtube-kbd-nav-autoplay').length;
+
     bool isCrossedOut() =>
         button()!.querySelector('.crossed-out')!.getAttribute('visibility') !=
         'hidden';
 
-    test("In the player, next to YouTube's own Autoplay", () {
-      autoplay.showButton();
+    test("In the player, right before YouTube's own Autoplay", () {
+      autoplay.showButton('${videoPage}a');
 
-      expect(button()!.previousElementSibling, find('.ytp-autonav-toggle'));
+      expect(button()!.nextElementSibling, find('.ytp-autonav-toggle'));
+      expect(button()!.className, 'ytp-button');
       expect(label(), 'Autoplay when opening videos is on');
       expect(isCrossedOut(), false);
     });
 
     test('Turns autoplay off, and back on', () {
-      autoplay.showButton();
+      autoplay.showButton('${videoPage}a');
 
       (button()! as HTMLElement).click();
       expect(autoplay.isOn, false);
@@ -186,11 +280,11 @@ void main() {
 
     test('Added once, and follows changes made elsewhere', () {
       autoplay
-        ..showButton()
-        ..showButton()
+        ..showButton('${videoPage}a')
+        ..showButton('${videoPage}a')
         ..isOn = false;
 
-      expect(document.querySelectorAll('#youtube-kbd-nav-autoplay').length, 1);
+      expect(buttons(), 1);
       expect(label(), 'Autoplay when opening videos is off');
       expect(toggles, equals(<bool>[]));
 
@@ -201,9 +295,66 @@ void main() {
     test("First among the player's buttons, without YouTube's Autoplay", () {
       find('.ytp-autonav-toggle').remove();
 
-      autoplay.showButton();
+      autoplay.showButton('${videoPage}a');
 
       expect(find('.ytp-right-controls-left').firstElementChild, button());
+    });
+
+    test("On Shorts, first among the Short's buttons on the right, looking "
+        "like YouTube's", () {
+      mount(shortsPlayerHtml);
+
+      autoplay.showButton('${shortsPage}a');
+
+      expect(find('#right-controls').firstElementChild, button());
+      expect(buttons(), 1);
+      expect(button()!.className, 'yt-button yt-button-overlay');
+      // The Shorts' controls let clicks through to the video otherwise.
+      expect((button()! as HTMLElement).style.pointerEvents, 'auto');
+    });
+
+    test('Put back when YouTube renders the controls again, e.g. for the '
+        'next Short', () async {
+      mount(shortsPlayerHtml);
+      autoplay
+        ..isOn = false
+        ..showButton('${shortsPage}a');
+      final Element container = find('.player-controls');
+
+      container.innerHTML = ''.toJS;
+      await settle();
+      expect(button(), isNull);
+
+      container.innerHTML =
+          '<ytd-shorts-player-controls><div id="right-controls">'
+                  '<button class="yt-button">Full screen</button>'
+                  '</div></ytd-shorts-player-controls>'
+              .toJS;
+      await settle();
+      expect(find('#right-controls').firstElementChild, button());
+      expect(label(), 'Autoplay when opening videos is off');
+    });
+
+    test('Moves between the players, until removed', () async {
+      autoplay
+        ..showButton('${videoPage}a')
+        ..showButton('${shortsPage}a');
+      expect(button(), isNull, reason: "the Short's controls aren't there yet");
+
+      mount(shortsPlayerHtml);
+      await settle();
+      expect(button()!.closest('ytd-shorts-player-controls'), isNotNull);
+
+      autoplay.showButton('${videoPage}b');
+      expect(button()!.closest('#movie_player'), isNotNull);
+      expect(buttons(), 1);
+      expect(button()!.className, 'ytp-button');
+      expect((button()! as HTMLElement).style.pointerEvents, '');
+
+      autoplay.removeButton();
+      find('.ytp-right-controls-left').appendChild(document.createElement('b'));
+      await settle();
+      expect(button(), isNull, reason: 'no longer put back');
     });
   });
 }

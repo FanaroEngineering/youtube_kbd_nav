@@ -332,10 +332,10 @@ class OptionsPage {
           id: 'autoplay-hint',
           className: 'hint setting-hint',
           text:
-              'With it off, the videos you open (and their ads) wait for you '
-              'to start them. It can also be turned off with its button in '
-              "the player. YouTube's own Autoplay, which plays the next video "
-              "once one ends, isn't affected.",
+              'With it off, the videos and Shorts you open (and their ads) '
+              'wait for you to start them. It can also be turned off with its '
+              "button in the player. YouTube's own Autoplay, which plays the "
+              "next video once one ends, isn't affected.",
         ),
       ],
     );

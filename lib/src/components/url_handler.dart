@@ -62,10 +62,21 @@ class UrlHandler {
 
   static bool isVideo(String url) => _path(url) == '/watch';
 
-  /// The ID of the video of a video page (e.g. `dQw4w9WgXcQ` for
-  /// `/watch?v=dQw4w9WgXcQ`), or `null` on other pages.
-  static String? videoId(String url) =>
-      isVideo(url) ? Uri.tryParse(url)?.queryParameters['v'] : null;
+  /// The ID of the video of a video page or a Short (e.g. `dQw4w9WgXcQ` for
+  /// `/watch?v=dQw4w9WgXcQ` or `/shorts/dQw4w9WgXcQ`), or `null` on other
+  /// pages.
+  static String? videoId(String url) {
+    final Uri? uri = Uri.tryParse(url);
+    if (uri == null) return null;
+    if (uri.path == '/watch') return uri.queryParameters['v'];
+
+    final List<String> segments = uri.pathSegments;
+    return segments.length >= 2 &&
+            segments.first == 'shorts' &&
+            segments[1].isNotEmpty
+        ? segments[1]
+        : null;
+  }
 
   static bool isShorts(String url) => _path(url).startsWith('/shorts/');
 

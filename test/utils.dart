@@ -189,9 +189,38 @@ const String videoPlayerHtml = '''
   </div>
 ''';
 
-/// Like YouTube starting [video], which has no source, so `playing` has to be
-/// dispatched by hand.
-void startPlaying(HTMLVideoElement video) {
+/// The Shorts' player, which YouTube moves to the Short on screen, with the
+/// controls of that Short.
+const String shortsPlayerHtml = '''
+  <ytd-shorts>
+    <ytd-reel-video-renderer>
+      <div id="player-container">
+        <div id="shorts-player"><video muted></video></div>
+        <div class="player-controls">
+          <ytd-shorts-player-controls>
+            <div id="left-controls">
+              <div id="play-pause-button-shape">
+                <button class="yt-button yt-button-overlay">Pause</button>
+              </div>
+            </div>
+            <div id="right-controls">
+              <div id="fullscreen-button-shape">
+                <button class="yt-button yt-button-overlay">Full screen</button>
+              </div>
+            </div>
+          </ytd-shorts-player-controls>
+        </div>
+      </div>
+    </ytd-reel-video-renderer>
+  </ytd-shorts>
+''';
+
+/// Like YouTube loading a video into [video] and starting it. The video has
+/// no source, so its events have to be dispatched by hand.
+///
+/// Without [loads], it's the video it already had that starts again.
+void startPlaying(HTMLVideoElement video, {bool loads = true}) {
+  if (loads) video.dispatchEvent(Event('loadstart'));
   video
     ..play()
     ..dispatchEvent(Event('playing'));
