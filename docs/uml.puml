@@ -342,10 +342,12 @@ class "youtube_kbd_nav::src::shortcuts::keymap.dart::Keymap" {
   +bool isDefault()
   +Keymap withShortcut()
   +Keymap reset()
+  {static} -List<(Shortcut, bool)> _triggers()
   +CommandMatch? match()
   +ShortcutProblem? problemWith()
   +Map<String, Object?> toJson()
   {static} +Keymap fromJson()
+  -Keymap _withoutClashingDefaults()
 }
 
 class "youtube_kbd_nav::src::shortcuts::keymap.dart::CommandMatch" {
