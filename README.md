@@ -222,12 +222,12 @@ Some of these shortcuts (subscribing, adding to Watch Later and, on Shorts, the 
 
 ### 1.4. Autoplay When Opening Videos
 
-YouTube starts playing a video as soon as you open it. To have the videos you open wait for you instead, turn autoplay off with the button that the extension adds to the player, next to YouTube's own Autoplay switch (a play icon, crossed out while autoplay is off), or with **Autoplay videos when opening them** in the extension's options.
+YouTube starts playing a video or a Short as soon as you open it. To have the videos and Shorts you open wait for you instead, turn autoplay off with the button that the extension adds to the player (a play icon, crossed out while autoplay is off), or with **Autoplay videos when opening them** in the extension's options. On video pages, the button is to the left of YouTube's own Autoplay switch; on Shorts, it's first among the buttons at the top right.
 
 - Like the shortcuts, it's synced across your devices, and open YouTube tabs pick up the change right away.
-- A video that starts by itself once opened (or its ad) gets paused right away. Press <kbd>k</kbd>, or click play, to start it.
+- A video or Short that starts by itself once opened (or its ad) gets paused right away. Press <kbd>k</kbd>, or click play, to start it (on Shorts, <kbd>Space</kbd> or a click on the Short work too).
+- YouTube only shows a Short's controls, the button included, once the Short has started.
 - YouTube's own Autoplay, which plays the next video once one ends, keeps working. Turn it off with YouTube's switch.
-- It's only for video pages: Shorts still play by themselves.
 - Turning the whole extension off (<kbd>Ctrl</kbd> + <kbd>/</kbd> by default) leaves YouTube's autoplay as it is, and removes the button.
 
 ### 1.5. Natively Available Shortcuts on YouTube
