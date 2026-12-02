@@ -1,3 +1,12 @@
+## Unreleased
+
+- Videos can now be kept from playing by themselves when you open them, with a new button in the player, next to YouTube's own Autoplay (a play icon, crossed out while autoplay is off), or in the options.
+    - A video that starts by itself once opened (or its ad) gets paused right away, and plays once you start it (e.g. with <kbd>k</kbd>).
+    - YouTube's own Autoplay, which plays the next video once one ends, still works.
+    - Like the shortcuts, it's synced across your devices, and open YouTube tabs pick up the change right away.
+    - The extension now starts with the page, so that a video that starts while the page loads is paused before it's heard.
+- The options page is now "YouTube Kbd Nav Options", with the new setting above the shortcuts.
+
 ## 1.4.0
 
 - On Shorts, the player now keeps the focus too, like on video pages: clicking the Short's controls (e.g. its progress bar or volume) or its buttons (e.g. like) gives the focus back to the player, so that, e.g., <kbd>Space</kbd> pauses the Short instead of pressing like again. <kbd>\\</kbd> releases and restores it there too.
