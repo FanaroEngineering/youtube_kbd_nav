@@ -1,3 +1,8 @@
+## 1.5.1
+
+- The line along the player that shows it has the focus is now in YouTube's red, instead of orange, on video pages and Shorts.
+- The buttons on the right of Shorts (e.g. like) are now 4px further away from the Short.
+
 ## 1.5.0
 
 - Videos and Shorts can now be kept from playing by themselves when you open them, with a new button in the player (a play icon, crossed out while autoplay is off), or in the options.
