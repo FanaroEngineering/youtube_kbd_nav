@@ -28,7 +28,7 @@ void main() {
     test('Decorate focused player', () {
       player.decorateFocusedPlayer();
 
-      expect(playerDiv.style.borderBottom, '0.5px solid rgb(255, 140, 0)');
+      expect(playerDiv.style.borderBottom, '0.5px solid rgb(255, 0, 51)');
       expect(playerDiv.style.borderWidth, '0.5px');
     });
 
@@ -38,7 +38,7 @@ void main() {
 
       playerDiv.focus();
       player.decoratePlayer();
-      expect(playerDiv.style.borderBottom, '0.5px solid rgb(255, 140, 0)');
+      expect(playerDiv.style.borderBottom, '0.5px solid rgb(255, 0, 51)');
     });
 
     test('Focusing and blurring the player updates the decoration', () async {
@@ -49,11 +49,11 @@ void main() {
         ..listenForOtherPlayerFocusEvents();
 
       playerDiv.focus();
-      expect(playerDiv.style.borderBottom, '0.5px solid rgb(255, 140, 0)');
+      expect(playerDiv.style.borderBottom, '0.5px solid rgb(255, 0, 51)');
 
       playerDiv.blur();
       // Not right away, in case the focus comes back (see the focus lock).
-      expect(playerDiv.style.borderBottom, '0.5px solid rgb(255, 140, 0)');
+      expect(playerDiv.style.borderBottom, '0.5px solid rgb(255, 0, 51)');
       await Future<void>.delayed(Duration.zero);
       expect(playerDiv.style.borderBottom, '0.5px solid rgb(72, 61, 139)');
     });
@@ -73,7 +73,7 @@ void main() {
 
         expect(player.hasFocus, true);
         expect(player.isFocused, false);
-        expect(playerDiv.style.borderBottom, '0.5px solid rgb(255, 140, 0)');
+        expect(playerDiv.style.borderBottom, '0.5px solid rgb(255, 0, 51)');
 
         player.blur();
         await Future<void>.delayed(Duration.zero);
@@ -134,7 +134,7 @@ void main() {
 
     test('Decorated at its top', () {
       shorts.decorateFocusedPlayer();
-      expect(shortsPlayer.style.borderTop, '2px solid rgb(255, 140, 0)');
+      expect(shortsPlayer.style.borderTop, '2px solid rgb(255, 0, 51)');
       expect(shortsPlayer.style.borderBottom, '');
 
       shorts.decorateUnfocusedPlayer();
@@ -174,11 +174,11 @@ void main() {
       shorts
         ..listenForOtherPlayerFocusEvents()
         ..focus();
-      expect(shortsPlayer.style.borderTop, '2px solid rgb(255, 140, 0)');
+      expect(shortsPlayer.style.borderTop, '2px solid rgb(255, 0, 51)');
 
       (find('#like') as HTMLElement).focus();
       await Future<void>.delayed(Duration.zero);
-      expect(shortsPlayer.style.borderTop, '2px solid rgb(255, 140, 0)');
+      expect(shortsPlayer.style.borderTop, '2px solid rgb(255, 0, 51)');
 
       (find('#elsewhere') as HTMLElement).focus();
       await Future<void>.delayed(Duration.zero);

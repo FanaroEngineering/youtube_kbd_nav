@@ -143,7 +143,8 @@ class Player {
 
   void decorateUnfocusedPlayer() => _decorate('#483D8B solid');
 
-  void decorateFocusedPlayer() => _decorate('#FF8C00 solid');
+  /// In YouTube's red (e.g. its logo's and its progress bar's).
+  void decorateFocusedPlayer() => _decorate('#FF0033 solid');
 
   void _decorate(String border) {
     final CSSStyleDeclaration? style = _playerDiv?.style;

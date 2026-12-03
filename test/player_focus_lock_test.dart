@@ -305,7 +305,7 @@ const String shortHtml = '''
   </ytd-reel-video-renderer-cow>
 ''';
 
-const String focusedStyle = '0.5px solid rgb(255, 140, 0)',
+const String focusedStyle = '0.5px solid rgb(255, 0, 51)',
     unfocusedStyle = '0.5px solid rgb(72, 61, 139)';
 
 const String pageHtml = '''
