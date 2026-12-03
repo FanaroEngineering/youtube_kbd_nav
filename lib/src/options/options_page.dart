@@ -37,8 +37,8 @@ class _Toggle {
 
   final SettingStorage<bool>? storage;
 
-  /// On by default, until it's loaded.
-  bool isOn = true;
+  /// Its default, until it's loaded.
+  bool isOn;
 
   _Toggle({
     required this.id,
@@ -47,6 +47,7 @@ class _Toggle {
     required this.onMessage,
     required this.offMessage,
     required this.storage,
+    required this.isOn,
   });
 }
 
@@ -92,6 +93,7 @@ class OptionsPage {
          onMessage: 'Videos autoplay again when you open them.',
          offMessage: 'Videos no longer autoplay when you open them.',
          storage: autoplayStorage,
+         isOn: true,
        ),
        _playerDecoration = _Toggle(
          id: 'player-decoration',
@@ -101,9 +103,10 @@ class OptionsPage {
              'the top of Shorts: red while the player has the focus, which '
              "makes YouTube's player shortcuts (e.g. the arrows) act on the "
              "video, and dark blue once it's released.",
-         onMessage: 'The player shows whether it has the focus again.',
+         onMessage: 'The player now shows whether it has the focus.',
          offMessage: 'The player no longer shows whether it has the focus.',
          storage: playerDecorationStorage,
+         isOn: false,
        ),
        _isMac = isMac,
        _document = doc ?? document;

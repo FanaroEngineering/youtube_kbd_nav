@@ -65,8 +65,11 @@ void main() {
     final HTMLVideoElement short =
         find('#shorts-player video') as HTMLVideoElement;
 
-    Kbd();
+    // With the player's decoration turned on, which it isn't by default.
+    Kbd(playerDecorationStorage: FakeSettingStorage<bool>(true));
     expect(document.activeElement, shortsPlayer, reason: 'focused on start');
+    // Once the setting is loaded.
+    await Future<void>.delayed(Duration.zero);
     expect(shortsPlayer.style.borderTop, focused);
 
     for (final String selectors in <String>['#like', '#progress-bar']) {

@@ -62,8 +62,9 @@ class Kbd {
   late final Future<void> _autoplayLoaded;
   bool _onSwitch = true;
 
-  /// Whether the players show whether they have the focus, unless turned off.
-  bool _decoratesPlayers = true;
+  /// Whether the players show whether they have the focus, which they don't
+  /// until it's turned on.
+  bool _decoratesPlayers = false;
 
   /// The defaults, until the user's shortcuts are loaded.
   Keymap _keymap = Keymap.defaults();
@@ -177,7 +178,7 @@ class Kbd {
     try {
       _decoratePlayers(await storage.load());
     } on Object catch (_) {
-      // Keeps decorating them.
+      // Keeps them undecorated.
     }
   }
 

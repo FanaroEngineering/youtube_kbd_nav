@@ -236,24 +236,24 @@ void main() {
 
     setUp(() => decoration = ChromeSettingStorage.playerDecoration()!);
 
-    test('On by default', () async {
-      expect(await decoration.load(), true);
+    test('Off by default', () async {
+      expect(await decoration.load(), false);
 
       fake.store('broken'.toJS, 'playerDecoration');
-      expect(await decoration.load(), true);
+      expect(await decoration.load(), false);
     });
 
-    test('Turned off, and back on', () async {
+    test('Turned on, and back off', () async {
       final List<bool> changes = <bool>[];
       decoration.onChange(changes.add);
 
-      await decoration.save(false);
-      expect(await decoration.load(), false);
-      expect(fake.stored('playerDecoration'), false.toJS);
-
       await decoration.save(true);
       expect(await decoration.load(), true);
-      expect(changes, equals(<bool>[false, true]));
+      expect(fake.stored('playerDecoration'), true.toJS);
+
+      await decoration.save(false);
+      expect(await decoration.load(), false);
+      expect(changes, equals(<bool>[true, false]));
     });
 
     test('Kept apart from autoplay', () async {
@@ -262,6 +262,7 @@ void main() {
       final List<bool> autoplayChanges = <bool>[];
       autoplay.onChange(autoplayChanges.add);
 
+      await decoration.save(true);
       await decoration.save(false);
 
       expect(autoplayChanges, equals(<bool>[]));

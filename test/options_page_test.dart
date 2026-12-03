@@ -59,7 +59,7 @@ void main() {
   setUp(() {
     storage = FakeShortcutStorage();
     autoplayStorage = FakeSettingStorage<bool>(true);
-    decorationStorage = FakeSettingStorage<bool>(true);
+    decorationStorage = FakeSettingStorage<bool>(false);
   });
 
   // The page listens to the document's key presses, and the document outlives
@@ -258,10 +258,10 @@ void main() {
   });
 
   group('Showing whether the player has the focus |', () {
-    test('On by default, below autoplay', () async {
+    test('Off by default, below autoplay', () async {
       await open();
 
-      expect(decorationCheckbox().checked, true);
+      expect(decorationCheckbox().checked, false);
       expect(
         root
             .queryAll('label.setting')
@@ -281,29 +281,38 @@ void main() {
       );
     });
 
-    test('Turned off, and back on, apart from autoplay', () async {
+    test('Turned on, and back off, apart from autoplay', () async {
       await open();
-
-      decorationCheckbox().click();
-      await settle();
-      expect(decorationStorage.stored, false);
-      expect(autoplayStorage.saves, 0);
-      expect(autoplayCheckbox().checked, true);
-      expect(status(), 'The player no longer shows whether it has the focus.');
 
       decorationCheckbox().click();
       await settle();
       expect(decorationStorage.stored, true);
-      expect(status(), 'The player shows whether it has the focus again.');
+      expect(autoplayStorage.saves, 0);
+      expect(autoplayCheckbox().checked, true);
+      expect(status(), 'The player now shows whether it has the focus.');
+
+      decorationCheckbox().click();
+      await settle();
+      expect(decorationStorage.stored, false);
+      expect(status(), 'The player no longer shows whether it has the focus.');
     });
 
     test('Follows changes made elsewhere', () async {
-      decorationStorage.stored = false;
+      decorationStorage.stored = true;
       await open();
-      expect(decorationCheckbox().checked, false);
-
-      decorationStorage.changeTo(true);
       expect(decorationCheckbox().checked, true);
+
+      decorationStorage.changeTo(false);
+      expect(decorationCheckbox().checked, false);
+    });
+
+    test("Off while it can't be loaded, as on YouTube's tabs", () async {
+      decorationStorage
+        ..stored = true
+        ..failure = 'Unavailable';
+      await open();
+
+      expect(decorationCheckbox().checked, false);
     });
 
     test('Saving errors are shown', () async {
@@ -314,7 +323,7 @@ void main() {
       await settle();
 
       expect(status(), contains("Couldn't save your settings: Quota exceeded"));
-      expect(decorationCheckbox().checked, true, reason: 'still on');
+      expect(decorationCheckbox().checked, false, reason: 'still off');
     });
   });
 

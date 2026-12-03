@@ -91,12 +91,12 @@ class ChromeSettingStorage<T> implements SettingStorage<T> {
         )
       : null;
 
-  /// Whether the players show whether they have the focus, or `null` outside
-  /// of the extension.
+  /// Whether the players show whether they have the focus, which they don't
+  /// until it's turned on, or `null` outside of the extension.
   static ChromeSettingStorage<bool>? playerDecoration() => _isAvailable
       ? const ChromeSettingStorage<bool>._(
           'playerDecoration',
-          _onUnlessTurnedOff,
+          _offUnlessTurnedOn,
           _boolToJs,
         )
       : null;
@@ -185,6 +185,10 @@ class ChromeSettingStorage<T> implements SettingStorage<T> {
       stored == null ||
       !stored.isA<JSBoolean>() ||
       (stored as JSBoolean).toDart;
+
+  /// Off unless turned on (e.g. the players' decoration).
+  static bool _offUnlessTurnedOn(JSAny? stored) =>
+      stored != null && stored.isA<JSBoolean>() && (stored as JSBoolean).toDart;
 
   static JSAny _boolToJs(bool isOn) => isOn.toJS;
 }
