@@ -1,3 +1,8 @@
+## 1.5.2
+
+- The line along the player that shows whether it has the focus can now be hidden, on video pages and Shorts, by turning off **Show whether the player has the focus** in the extension's options.
+    - Like the other settings, it's synced across your devices, and open YouTube tabs pick up the change right away.
+
 ## 1.5.1
 
 - The line along the player that shows it has the focus is now in YouTube's red, instead of orange, on video pages and Shorts.
