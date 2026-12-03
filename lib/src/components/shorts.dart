@@ -8,6 +8,7 @@ import 'package:web/web.dart'
         Element,
         HTMLAnchorElement,
         HTMLElement,
+        HTMLStyleElement,
         HTMLVideoElement,
         document;
 
@@ -33,6 +34,9 @@ class Shorts implements VideoActions {
   static const String _expanded = 'ENGAGEMENT_PANEL_VISIBILITY_EXPANDED',
       _commentsPanel = 'engagement-panel-comments-section',
       _descriptionPanel = 'engagement-panel-structured-description';
+
+  /// The style sheet that spaces out the Shorts' buttons.
+  static const String _buttonsGapId = 'youtube-kbd-nav-shorts-buttons-gap';
 
   final Document _document;
 
@@ -88,6 +92,27 @@ class Shorts implements VideoActions {
 
   // --------------------------------------------------------------------------
   // Buttons
+
+  /// Moves the buttons on the Shorts' right (e.g. like) 4px further away from
+  /// them, or back where YouTube puts them if [isOn] is `false`.
+  ///
+  /// With a style sheet, which also reaches the Shorts that YouTube adds as
+  /// you scroll, and by shifting the buttons, since a margin would only widen
+  /// their area towards the Short on some of YouTube's layouts.
+  void spaceOutButtons({required bool isOn}) {
+    final Element? styleSheet = _document.getElementById(_buttonsGapId);
+    if (!isOn) {
+      styleSheet?.remove();
+    } else if (styleSheet == null) {
+      (_document.head ?? _document.documentElement)?.appendChild(
+        HTMLStyleElement()
+          ..id = _buttonsGapId
+          ..textContent =
+              ':is($shortSelectors) reel-action-bar-view-model '
+              '{ translate: 4px; }',
+      );
+    }
+  }
 
   @override
   void like() => _reel?.querySelector('like-button-view-model button')?.click();

@@ -2,9 +2,9 @@ import 'dart:async' show Timer;
 import 'dart:js_interop' show FunctionToJSExportedDartFunction;
 
 import 'package:test/test.dart'
-    show endsWith, equals, expect, group, isEmpty, setUp, test;
+    show addTearDown, endsWith, equals, expect, group, isEmpty, setUp, test;
 import 'package:web/web.dart'
-    show Element, Event, HTMLElement, HTMLVideoElement, document;
+    show Element, Event, HTMLElement, HTMLVideoElement, document, window;
 import 'package:youtube_kbd_nav/youtube_kbd_nav.dart' show Shorts;
 
 import 'utils.dart';
@@ -43,6 +43,35 @@ void main() {
   });
 
   group('Buttons |', () {
+    test('4px further away from the Short, until turned off', () {
+      addTearDown(() => shorts.spaceOutButtons(isOn: false));
+      String shift([Element? short]) => window
+          .getComputedStyle(
+            (short ?? document.body!).querySelector(
+              'reel-action-bar-view-model',
+            )!,
+          )
+          .translate;
+      expect(shift(), 'none');
+
+      shorts
+        ..spaceOutButtons(isOn: true)
+        ..spaceOutButtons(isOn: true);
+      expect(shift(), '4px');
+      expect(
+        document.querySelectorAll('#youtube-kbd-nav-shorts-buttons-gap').length,
+        1,
+      );
+
+      // Also the Shorts that YouTube adds as you scroll.
+      final HTMLElement nextShort = mount(shortsPageHtml);
+      expect(shift(nextShort), '4px');
+
+      shorts.spaceOutButtons(isOn: false);
+      expect(shift(), 'none');
+      expect(shift(nextShort), 'none');
+    });
+
     test("Like, the Short's", () {
       final int Function() shortClicks = countClicks(
         find('reel-action-bar-view-model like-button-view-model button'),

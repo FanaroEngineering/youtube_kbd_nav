@@ -28,6 +28,8 @@ void main() {
   ];
 
   Element? logo() => document.querySelector('#youtube-kbd-nav-logo');
+  Element? shortsButtonsGap() =>
+      document.querySelector('#youtube-kbd-nav-shorts-buttons-gap');
 
   test('Shortcuts, typing and the global switch', () async {
     mount(pageHtml);
@@ -37,6 +39,7 @@ void main() {
     await Future<void>.delayed(const Duration(milliseconds: 300));
     expect(logo(), isNotNull);
     expect((logo()! as HTMLImageElement).src, endsWith('/favicon.svg'));
+    expect(shortsButtonsGap(), isNotNull);
 
     press('z');
     expect(highlightedLinks(), <String>[], reason: 'Shift + Z');
@@ -54,16 +57,18 @@ void main() {
     expect(highlightedLinks(), <String>['/watch?v=first']);
     input.blur();
 
-    // Turning the extension off removes its logo and highlights, and
-    // disables the shortcuts.
+    // Turning the extension off removes its logo, highlights and the Shorts'
+    // buttons' gap, and disables the shortcuts.
     press('/', ctrl: true);
     expect(logo(), isNull);
+    expect(shortsButtonsGap(), isNull);
     expect(highlightedLinks(), <String>[]);
     press('Z');
     expect(highlightedLinks(), <String>[]);
 
     press('/', ctrl: true);
     expect(logo(), isNotNull);
+    expect(shortsButtonsGap(), isNotNull);
     press('Z');
     expect(highlightedLinks(), <String>['/watch?v=first']);
   });

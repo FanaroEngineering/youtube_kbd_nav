@@ -229,6 +229,7 @@ class Kbd {
       focusLock.lockAndRefocus();
       player.decoratePlayer();
     }
+    _shorts.spaceOutButtons(isOn: _onSwitch);
     if (_onSwitch && (_isVideo || _isShorts)) {
       _autoplay.showButton(_url);
     } else {
