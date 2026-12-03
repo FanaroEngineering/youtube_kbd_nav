@@ -87,6 +87,8 @@ class "youtube_kbd_nav::src::components::player.dart::Player" {
   -String _decoratedBorder
   -String _decorationWidth
   -bool _isDecoratedInside
+  -bool Function() _isDecorated
+  {static} -bool _always()
   -HTMLElement? _playerDiv
   -Element? _controlsArea
   -HTMLVideoElement? _video
@@ -262,6 +264,7 @@ class "youtube_kbd_nav::src::kbd.dart::Kbd" {
   -AutoplayStorage? _autoplayStorage
   -Future<void> _autoplayLoaded
   -bool _onSwitch
+  -bool _decoratesPlayers
   -Keymap _keymap
   {static} -bool _isMac
   {static} -String _url
@@ -274,6 +277,8 @@ class "youtube_kbd_nav::src::kbd.dart::Kbd" {
   -void _start()
   -void _loadShortcuts()
   -Future<void> _loadAutoplay()
+  -Future<void> _loadPlayerDecoration()
+  -void _decoratePlayers()
   -void _saveAutoplay()
   -void _openPage()
   -void _pageOpened()
@@ -381,6 +386,7 @@ interface "youtube_kbd_nav::src::settings::setting_storage.dart::SettingStorage<
 note right of SettingStorage
   ShortcutStorage = SettingStorage<Keymap>
   AutoplayStorage = SettingStorage<bool>
+  PlayerDecorationStorage = SettingStorage<bool>
 end note
 
 class "youtube_kbd_nav::src::settings::setting_storage.dart::ChromeSettingStorage<T>" as ChromeSettingStorage {
@@ -391,13 +397,14 @@ class "youtube_kbd_nav::src::settings::setting_storage.dart::ChromeSettingStorag
   -String? _lastError
   {static} +ChromeSettingStorage<Keymap>? shortcuts()
   {static} +ChromeSettingStorage<bool>? autoplay()
+  {static} +ChromeSettingStorage<bool>? playerDecoration()
   +Future<T> load()
   +Future<void> save()
   +void onChange()
   {static} -Keymap _keymapFrom()
   {static} -JSAny _keymapToJs()
-  {static} -bool _autoplayFrom()
-  {static} -JSAny _autoplayToJs()
+  {static} -bool _onUnlessTurnedOff()
+  {static} -JSAny _boolToJs()
 }
 
 SettingStorage <|.. ChromeSettingStorage
@@ -405,16 +412,16 @@ SettingStorage <|.. ChromeSettingStorage
 class "youtube_kbd_nav::src::options::options_page.dart::OptionsPage" {
   -Element _root
   -ShortcutStorage? _storage
-  -AutoplayStorage? _autoplayStorage
+  -_Toggle _autoplay
+  -_Toggle _playerDecoration
   -bool _isMac
   -Document _document
   -Keymap _keymap
-  -bool _autoplay
   -Command? _recording
   -bool _rendering
   +Future<void> start()
-  -Future<void> _loadAutoplay()
-  -Future<void> _changeAutoplay()
+  -Future<void> _load()
+  -Future<void> _turn()
   -Future<void> _change()
   -void _startRecording()
   -void _cancelRecording()
@@ -423,7 +430,7 @@ class "youtube_kbd_nav::src::options::options_page.dart::OptionsPage" {
   -void _render()
   -String? _selectorOfFocused()
   -void _renderContents()
-  -Element _playback()
+  -Element _settings()
   -Element _group()
   -Element _row()
   -void _setStatus()
