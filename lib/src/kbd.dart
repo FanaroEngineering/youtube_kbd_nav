@@ -25,7 +25,11 @@ import 'components/url_handler.dart' show UrlHandler;
 import 'components/video_actions.dart' show VideoActions;
 import 'components/video_buttons.dart' show VideoButtons;
 import 'settings/setting_storage.dart'
-    show AutoplayStorage, ChromeSettingStorage, ShortcutStorage;
+    show
+        AutoplayStorage,
+        ChromeSettingStorage,
+        PlayerDecorationStorage,
+        ShortcutStorage;
 import 'shortcuts/command.dart' show Command;
 import 'shortcuts/keymap.dart' show CommandMatch, Keymap;
 import 'shortcuts/shortcut.dart' show Shortcut;
@@ -35,12 +39,14 @@ import 'utils/dom.dart';
 class Kbd {
   Thumbnails _thumbnails = Thumbnails(tags: UrlHandler.tags(_url));
   final VideoButtons _videoButtons = VideoButtons();
-  final Player _player = Player();
+  late final Player _player = Player(isDecorated: () => _decoratesPlayers);
   late final PlayerFocusLock _focusLock = PlayerFocusLock(
     player: _player,
     isActive: () => _onSwitch && _isVideo,
   );
-  final Player _shortsPlayer = Player.shorts();
+  late final Player _shortsPlayer = Player.shorts(
+    isDecorated: () => _decoratesPlayers,
+  );
   late final PlayerFocusLock _shortsFocusLock = PlayerFocusLock(
     player: _shortsPlayer,
     isActive: () => _onSwitch && _isShorts,
@@ -55,6 +61,9 @@ class Kbd {
   /// loaded.
   late final Future<void> _autoplayLoaded;
   bool _onSwitch = true;
+
+  /// Whether the players show whether they have the focus, unless turned off.
+  bool _decoratesPlayers = true;
 
   /// The defaults, until the user's shortcuts are loaded.
   Keymap _keymap = Keymap.defaults();
@@ -82,9 +91,15 @@ class Kbd {
   Kbd({
     @VisibleForTesting() ShortcutStorage? storage,
     @VisibleForTesting() AutoplayStorage? autoplayStorage,
+    @VisibleForTesting() PlayerDecorationStorage? playerDecorationStorage,
   }) {
     _autoplayLoaded = _loadAutoplay(
       autoplayStorage ?? ChromeSettingStorage.autoplay(),
+    );
+    unawaited(
+      _loadPlayerDecoration(
+        playerDecorationStorage ?? ChromeSettingStorage.playerDecoration(),
+      ),
     );
     _autoplay.listen();
     _openPage(isFirstPage: true);
@@ -153,6 +168,26 @@ class Kbd {
     } on Object catch (_) {
       // Keeps YouTube's autoplay.
     }
+  }
+
+  Future<void> _loadPlayerDecoration(PlayerDecorationStorage? storage) async {
+    if (storage == null) return;
+
+    storage.onChange(_decoratePlayers);
+    try {
+      _decoratePlayers(await storage.load());
+    } on Object catch (_) {
+      // Keeps decorating them.
+    }
+  }
+
+  /// Decorates the players, or removes their decorations, including the one
+  /// of the page that YouTube keeps in the background (e.g. the video page,
+  /// while on Shorts).
+  void _decoratePlayers(bool isOn) {
+    _decoratesPlayers = isOn;
+    _player.decoratePlayer();
+    _shortsPlayer.decoratePlayer();
   }
 
   void _saveAutoplay(bool isOn) =>

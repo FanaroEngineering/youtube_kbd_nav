@@ -11,7 +11,12 @@ import 'package:web/web.dart'
         KeyboardEvent,
         document;
 
-import '../settings/setting_storage.dart' show AutoplayStorage, ShortcutStorage;
+import '../settings/setting_storage.dart'
+    show
+        AutoplayStorage,
+        PlayerDecorationStorage,
+        SettingStorage,
+        ShortcutStorage;
 import '../shortcuts/command.dart' show Command, CommandGroup;
 import '../shortcuts/keymap.dart'
     show Keymap, NewTabModifierReserved, ShortcutProblem, ShortcutTaken;
@@ -20,22 +25,44 @@ import '../utils/annotations.dart' show VisibleForTesting;
 
 enum _Status { info, success, error }
 
-/// The extension's options page, where the shortcuts, and whether videos
-/// autoplay when opened, can be changed.
+/// A setting that's either on or off, shown as a checkbox.
+class _Toggle {
+  /// The checkbox's.
+  final String id;
+
+  final String label, hint;
+
+  /// What the page says once it's turned on or off.
+  final String onMessage, offMessage;
+
+  final SettingStorage<bool>? storage;
+
+  /// On by default, until it's loaded.
+  bool isOn = true;
+
+  _Toggle({
+    required this.id,
+    required this.label,
+    required this.hint,
+    required this.onMessage,
+    required this.offMessage,
+    required this.storage,
+  });
+}
+
+/// The extension's options page, where the shortcuts, and the other settings
+/// (e.g. whether videos autoplay when opened), can be changed.
 ///
 /// Changes are saved right away, and YouTube's tabs pick them up without
 /// being reloaded.
 class OptionsPage {
   final Element _root;
   final ShortcutStorage? _storage;
-  final AutoplayStorage? _autoplayStorage;
+  final _Toggle _autoplay, _playerDecoration;
   final bool _isMac;
   final Document _document;
 
   Keymap _keymap = Keymap.defaults();
-
-  /// On by default, as on YouTube.
-  bool _autoplay = true;
 
   /// The command whose new shortcut is being pressed, if any.
   Command? _recording;
@@ -50,10 +77,34 @@ class OptionsPage {
     this._root, {
     required ShortcutStorage? storage,
     AutoplayStorage? autoplayStorage,
+    PlayerDecorationStorage? playerDecorationStorage,
     required bool isMac,
     @VisibleForTesting.document() Document? doc,
   }) : _storage = storage,
-       _autoplayStorage = autoplayStorage,
+       _autoplay = _Toggle(
+         id: 'autoplay',
+         label: 'Autoplay videos when opening them',
+         hint:
+             'With it off, the videos and Shorts you open (and their ads) '
+             'wait for you to start them. It can also be turned off with its '
+             "button in the player. YouTube's own Autoplay, which plays the "
+             "next video once one ends, isn't affected.",
+         onMessage: 'Videos autoplay again when you open them.',
+         offMessage: 'Videos no longer autoplay when you open them.',
+         storage: autoplayStorage,
+       ),
+       _playerDecoration = _Toggle(
+         id: 'player-decoration',
+         label: 'Show whether the player has the focus',
+         hint:
+             'With a line along the player, at its bottom on videos and at '
+             'the top of Shorts: red while the player has the focus, which '
+             "makes YouTube's player shortcuts (e.g. the arrows) act on the "
+             "video, and dark blue once it's released.",
+         onMessage: 'The player shows whether it has the focus again.',
+         offMessage: 'The player no longer shows whether it has the focus.',
+         storage: playerDecorationStorage,
+       ),
        _isMac = isMac,
        _document = doc ?? document;
 
@@ -65,7 +116,8 @@ class OptionsPage {
       true.toJS,
     );
 
-    await _loadAutoplay();
+    await _load(_autoplay);
+    await _load(_playerDecoration);
     final ShortcutStorage? storage = _storage;
     if (storage == null) {
       _render();
@@ -92,18 +144,18 @@ class OptionsPage {
     });
   }
 
-  Future<void> _loadAutoplay() async {
-    final AutoplayStorage? storage = _autoplayStorage;
+  Future<void> _load(_Toggle toggle) async {
+    final SettingStorage<bool>? storage = toggle.storage;
     if (storage == null) return;
 
     try {
-      _autoplay = await storage.load();
+      toggle.isOn = await storage.load();
     } on Object catch (_) {
-      // Shows YouTube's autoplay, which videos then keep.
+      // Shows its default, which the extension then keeps too.
     }
-    storage.onChange((bool autoplay) {
-      if (autoplay == _autoplay) return;
-      _autoplay = autoplay;
+    storage.onChange((bool isOn) {
+      if (isOn == toggle.isOn) return;
+      toggle.isOn = isOn;
       if (_recording == null) _render();
     });
   }
@@ -111,20 +163,18 @@ class OptionsPage {
   String get _newTabModifier => _isMac ? '⌘' : 'Ctrl';
 
   // --------------------------------------------------------------------------
-  // Changing whether videos autoplay
+  // Turning settings on and off
 
-  Future<void> _changeAutoplay(bool autoplay) async {
-    _autoplay = autoplay;
+  Future<void> _turn(_Toggle toggle, {required bool on}) async {
+    toggle.isOn = on;
     try {
-      await _autoplayStorage!.save(autoplay);
+      await toggle.storage!.save(on);
       _setStatus(
-        autoplay
-            ? 'Videos autoplay again when you open them.'
-            : 'Videos no longer autoplay when you open them.',
+        on ? toggle.onMessage : toggle.offMessage,
         kind: _Status.success,
       );
     } on Object catch (error) {
-      _autoplay = !autoplay;
+      toggle.isOn = !on;
       _render();
       _setStatus("Couldn't save your settings: $error", kind: _Status.error);
     }
@@ -255,7 +305,8 @@ class OptionsPage {
 
     _root
       ..appendChild(_element('h1', text: 'YouTube Kbd Nav Options'))
-      ..appendChild(_playback())
+      ..appendChild(_settings('Playback', _autoplay))
+      ..appendChild(_settings('Appearance', _playerDecoration))
       ..appendChild(
         _element(
           'p',
@@ -297,45 +348,43 @@ class OptionsPage {
       );
   }
 
-  Element _playback() {
+  /// A section titled [title], with [toggle]'s checkbox.
+  Element _settings(String title, _Toggle toggle) {
+    final String hintId = '${toggle.id}-hint';
     final Element checkbox = _element(
       'input',
-      id: 'autoplay',
+      id: toggle.id,
       attributes: <String, String>{
         'type': 'checkbox',
-        'aria-describedby': 'autoplay-hint',
-        if (_autoplay) 'checked': '',
-        if (_autoplayStorage == null) 'disabled': '',
+        'aria-describedby': hintId,
+        if (toggle.isOn) 'checked': '',
+        if (toggle.storage == null) 'disabled': '',
       },
     );
     checkbox.addEventListener(
       'change',
       ((Event _) {
-        unawaited(_changeAutoplay((checkbox as HTMLInputElement).checked));
+        unawaited(_turn(toggle, on: (checkbox as HTMLInputElement).checked));
       }).toJS,
     );
 
     return _element(
       'section',
       children: <Element>[
-        _element('h2', text: 'Playback'),
+        _element('h2', text: title),
         _element(
           'label',
           className: 'setting',
           children: <Element>[
             checkbox,
-            _element('span', text: 'Autoplay videos when opening them'),
+            _element('span', text: toggle.label),
           ],
         ),
         _element(
           'p',
-          id: 'autoplay-hint',
+          id: hintId,
           className: 'hint setting-hint',
-          text:
-              'With it off, the videos and Shorts you open (and their ads) '
-              'wait for you to start them. It can also be turned off with its '
-              "button in the player. YouTube's own Autoplay, which plays the "
-              "next video once one ends, isn't affected.",
+          text: toggle.hint,
         ),
       ],
     );

@@ -36,6 +36,10 @@ typedef ShortcutStorage = SettingStorage<Keymap>;
 /// they do on YouTube.
 typedef AutoplayStorage = SettingStorage<bool>;
 
+/// Where it's kept whether the players show whether they have the focus, with
+/// a line along one of their sides.
+typedef PlayerDecorationStorage = SettingStorage<bool>;
+
 class SettingStorageException implements Exception {
   final String message;
 
@@ -82,8 +86,18 @@ class ChromeSettingStorage<T> implements SettingStorage<T> {
   static ChromeSettingStorage<bool>? autoplay() => _isAvailable
       ? const ChromeSettingStorage<bool>._(
           'autoplay',
-          _autoplayFrom,
-          _autoplayToJs,
+          _onUnlessTurnedOff,
+          _boolToJs,
+        )
+      : null;
+
+  /// Whether the players show whether they have the focus, or `null` outside
+  /// of the extension.
+  static ChromeSettingStorage<bool>? playerDecoration() => _isAvailable
+      ? const ChromeSettingStorage<bool>._(
+          'playerDecoration',
+          _onUnlessTurnedOff,
+          _boolToJs,
         )
       : null;
 
@@ -166,13 +180,13 @@ class ChromeSettingStorage<T> implements SettingStorage<T> {
 
   static JSAny _keymapToJs(Keymap keymap) => jsonEncode(keymap.toJson()).toJS;
 
-  /// Videos play by themselves, as on YouTube, unless turned off.
-  static bool _autoplayFrom(JSAny? stored) =>
+  /// On unless turned off (e.g. videos play by themselves, as on YouTube).
+  static bool _onUnlessTurnedOff(JSAny? stored) =>
       stored == null ||
       !stored.isA<JSBoolean>() ||
       (stored as JSBoolean).toDart;
 
-  static JSAny _autoplayToJs(bool autoplay) => autoplay.toJS;
+  static JSAny _boolToJs(bool isOn) => isOn.toJS;
 }
 
 @JS('chrome')

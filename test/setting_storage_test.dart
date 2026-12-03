@@ -54,7 +54,11 @@ class FakeChrome {
         _call(callback, items);
       }).toJS
       ..['set'] = ((JSObject items, JSFunction callback) {
-        final String key = items.has('shortcuts') ? 'shortcuts' : 'autoplay';
+        final String key = const <String>[
+          'shortcuts',
+          'autoplay',
+          'playerDecoration',
+        ].firstWhere(items.has);
         final JSAny? newValue = items[key];
         _data[key] = newValue;
         _call(callback);
@@ -118,12 +122,14 @@ void main() {
         globalContext['chrome'] = chrome;
         expect(ChromeSettingStorage.shortcuts(), isNull);
         expect(ChromeSettingStorage.autoplay(), isNull);
+        expect(ChromeSettingStorage.playerDecoration(), isNull);
       }
     });
 
     test('Inside of it', () {
       expect(ChromeSettingStorage.shortcuts(), isNotNull);
       expect(ChromeSettingStorage.autoplay(), isNotNull);
+      expect(ChromeSettingStorage.playerDecoration(), isNotNull);
     });
   });
 
@@ -222,6 +228,44 @@ void main() {
 
       expect(shortcutChanges, equals(<Keymap>[]));
       expect(await storage.load(), Keymap.defaults());
+    });
+  });
+
+  group('Player decoration |', () {
+    late ChromeSettingStorage<bool> decoration;
+
+    setUp(() => decoration = ChromeSettingStorage.playerDecoration()!);
+
+    test('On by default', () async {
+      expect(await decoration.load(), true);
+
+      fake.store('broken'.toJS, 'playerDecoration');
+      expect(await decoration.load(), true);
+    });
+
+    test('Turned off, and back on', () async {
+      final List<bool> changes = <bool>[];
+      decoration.onChange(changes.add);
+
+      await decoration.save(false);
+      expect(await decoration.load(), false);
+      expect(fake.stored('playerDecoration'), false.toJS);
+
+      await decoration.save(true);
+      expect(await decoration.load(), true);
+      expect(changes, equals(<bool>[false, true]));
+    });
+
+    test('Kept apart from autoplay', () async {
+      final ChromeSettingStorage<bool> autoplay =
+          ChromeSettingStorage.autoplay()!;
+      final List<bool> autoplayChanges = <bool>[];
+      autoplay.onChange(autoplayChanges.add);
+
+      await decoration.save(false);
+
+      expect(autoplayChanges, equals(<bool>[]));
+      expect(await autoplay.load(), true);
     });
   });
 }

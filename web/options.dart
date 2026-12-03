@@ -6,5 +6,6 @@ void main() => OptionsPage(
   document.querySelector('#options')!,
   storage: ChromeSettingStorage.shortcuts(),
   autoplayStorage: ChromeSettingStorage.autoplay(),
+  playerDecorationStorage: ChromeSettingStorage.playerDecoration(),
   isMac: window.navigator.userAgent.contains('Mac'),
 ).start();

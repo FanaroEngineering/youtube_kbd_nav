@@ -57,15 +57,21 @@ class Player {
   /// adding to its size.
   final bool _isDecoratedInside;
 
+  /// Whether the player is decorated at all, which can be turned off.
+  final bool Function() _isDecorated;
+
   /// The video page's player (`#movie_player`), whose controls are inside it,
-  /// and which is decorated at its bottom.
-  Player({@VisibleForTesting.document() Document? doc})
-    : _document = doc ?? document,
-      _playerSelectors = '#movie_player',
-      _controlsAreaSelectors = null,
-      _decoratedBorder = 'border-bottom',
-      _decorationWidth = '0.5px',
-      _isDecoratedInside = false;
+  /// and which is decorated at its bottom, unless [isDecorated] says not to.
+  Player({
+    bool Function()? isDecorated,
+    @VisibleForTesting.document() Document? doc,
+  }) : _document = doc ?? document,
+       _isDecorated = isDecorated ?? _always,
+       _playerSelectors = '#movie_player',
+       _controlsAreaSelectors = null,
+       _decoratedBorder = 'border-bottom',
+       _decorationWidth = '0.5px',
+       _isDecoratedInside = false;
 
   /// The Shorts' player (`#shorts-player`), whose controls (e.g. its progress
   /// bar) and buttons (e.g. like) are around it, on the Short. It's decorated
@@ -75,13 +81,18 @@ class Player {
   /// rounded corners otherwise, and it's drawn inside the player's box: the
   /// Short clips whatever goes past it, and would scroll its own box to show
   /// the player whole (e.g. when it gets the focus), hiding the decoration.
-  Player.shorts({@VisibleForTesting.document() Document? doc})
-    : _document = doc ?? document,
-      _playerSelectors = '#shorts-player',
-      _controlsAreaSelectors = Shorts.shortSelectors,
-      _decoratedBorder = 'border-top',
-      _decorationWidth = '2px',
-      _isDecoratedInside = true;
+  Player.shorts({
+    bool Function()? isDecorated,
+    @VisibleForTesting.document() Document? doc,
+  }) : _document = doc ?? document,
+       _isDecorated = isDecorated ?? _always,
+       _playerSelectors = '#shorts-player',
+       _controlsAreaSelectors = Shorts.shortSelectors,
+       _decoratedBorder = 'border-top',
+       _decorationWidth = '2px',
+       _isDecoratedInside = true;
+
+  static bool _always() => true;
 
   HTMLElement? get _playerDiv =>
       _document.querySelector(_playerSelectors) as HTMLElement?;
@@ -146,9 +157,17 @@ class Player {
   /// In YouTube's red (e.g. its logo's and its progress bar's).
   void decorateFocusedPlayer() => _decorate('#FF0033 solid');
 
+  /// Or removes the decoration, if it's turned off.
   void _decorate(String border) {
     final CSSStyleDeclaration? style = _playerDiv?.style;
     if (style == null) return;
+    if (!_isDecorated()) {
+      style
+        ..removeProperty(_decoratedBorder)
+        ..removeProperty('border-width');
+      if (_isDecoratedInside) style.removeProperty('box-sizing');
+      return;
+    }
     style
       ..setProperty(_decoratedBorder, border)
       ..borderWidth = _decorationWidth;

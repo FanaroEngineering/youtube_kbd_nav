@@ -18,6 +18,25 @@ void main() {
   });
 
   group('Player Decoration |', () {
+    test('Removed while turned off', () {
+      bool isDecorated = true;
+      player = Player(isDecorated: () => isDecorated);
+      player.decorateFocusedPlayer();
+
+      isDecorated = false;
+      player.decoratePlayer();
+      expect(playerDiv.style.borderBottom, '');
+      expect(playerDiv.style.borderWidth, '');
+      player
+        ..decorateFocusedPlayer()
+        ..decorateUnfocusedPlayer();
+      expect(playerDiv.getAttribute('style') ?? '', '');
+
+      isDecorated = true;
+      player.decoratePlayer();
+      expect(playerDiv.style.borderBottom, '0.5px solid rgb(72, 61, 139)');
+    });
+
     test('Decorate unfocused player', () {
       player.decorateUnfocusedPlayer();
 
@@ -139,6 +158,19 @@ void main() {
 
       shorts.decorateUnfocusedPlayer();
       expect(shortsPlayer.style.borderTop, '2px solid rgb(72, 61, 139)');
+    });
+
+    test("Removed while turned off, leaving YouTube's own style", () {
+      bool isDecorated = true;
+      shorts = Player.shorts(isDecorated: () => isDecorated)
+        ..decorateFocusedPlayer();
+      expect(shortsPlayer.style.boxSizing, 'border-box');
+
+      isDecorated = false;
+      shorts.decoratePlayer();
+      expect(shortsPlayer.style.borderTop, '');
+      expect(shortsPlayer.style.boxSizing, '');
+      expect(shortsPlayer.getAttribute('style'), 'height: 100%;');
     });
 
     test("The decoration doesn't make the player taller than the Short", () {

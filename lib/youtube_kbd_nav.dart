@@ -18,6 +18,7 @@ export 'src/settings/setting_storage.dart'
     show
         AutoplayStorage,
         ChromeSettingStorage,
+        PlayerDecorationStorage,
         SettingStorage,
         SettingStorageException,
         ShortcutStorage;

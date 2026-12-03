@@ -14,6 +14,7 @@ void main() {
   late HTMLElement root;
   late FakeShortcutStorage storage;
   late FakeSettingStorage<bool> autoplayStorage;
+  late FakeSettingStorage<bool> decorationStorage;
 
   Future<void> open({bool isMac = false, bool withStorage = true}) async {
     root = mount('<main></main>').querySelector('main')! as HTMLElement;
@@ -21,12 +22,16 @@ void main() {
       root,
       storage: withStorage ? storage : null,
       autoplayStorage: withStorage ? autoplayStorage : null,
+      playerDecorationStorage: withStorage ? decorationStorage : null,
       isMac: isMac,
     ).start();
   }
 
   HTMLInputElement autoplayCheckbox() =>
       root.querySelector('#autoplay')! as HTMLInputElement;
+
+  HTMLInputElement decorationCheckbox() =>
+      root.querySelector('#player-decoration')! as HTMLInputElement;
 
   Element row(Command command) =>
       root.querySelector('[data-command="${command.id}"]')!;
@@ -54,6 +59,7 @@ void main() {
   setUp(() {
     storage = FakeShortcutStorage();
     autoplayStorage = FakeSettingStorage<bool>(true);
+    decorationStorage = FakeSettingStorage<bool>(true);
   });
 
   // The page listens to the document's key presses, and the document outlives
@@ -251,10 +257,72 @@ void main() {
     });
   });
 
+  group('Showing whether the player has the focus |', () {
+    test('On by default, below autoplay', () async {
+      await open();
+
+      expect(decorationCheckbox().checked, true);
+      expect(
+        root
+            .queryAll('label.setting')
+            .map((Element label) => label.textContent),
+        <String>[
+          'Autoplay videos when opening them',
+          'Show whether the player has the focus',
+        ],
+      );
+      expect(
+        decorationCheckbox().getAttribute('aria-describedby'),
+        'player-decoration-hint',
+      );
+      expect(
+        root.querySelector('#player-decoration-hint')!.textContent,
+        contains('red while the player has the focus'),
+      );
+    });
+
+    test('Turned off, and back on, apart from autoplay', () async {
+      await open();
+
+      decorationCheckbox().click();
+      await settle();
+      expect(decorationStorage.stored, false);
+      expect(autoplayStorage.saves, 0);
+      expect(autoplayCheckbox().checked, true);
+      expect(status(), 'The player no longer shows whether it has the focus.');
+
+      decorationCheckbox().click();
+      await settle();
+      expect(decorationStorage.stored, true);
+      expect(status(), 'The player shows whether it has the focus again.');
+    });
+
+    test('Follows changes made elsewhere', () async {
+      decorationStorage.stored = false;
+      await open();
+      expect(decorationCheckbox().checked, false);
+
+      decorationStorage.changeTo(true);
+      expect(decorationCheckbox().checked, true);
+    });
+
+    test('Saving errors are shown', () async {
+      await open();
+      decorationStorage.failure = 'Quota exceeded';
+
+      decorationCheckbox().click();
+      await settle();
+
+      expect(status(), contains("Couldn't save your settings: Quota exceeded"));
+      expect(decorationCheckbox().checked, true, reason: 'still on');
+    });
+  });
+
   test('Without storage, the settings can only be looked at', () async {
     await open(withStorage: false);
 
     expect(autoplayCheckbox().disabled, true);
+    expect(decorationCheckbox().disabled, true);
     expect(buttonOf(Command.like, 'shortcut').hasAttribute('disabled'), true);
     expect(row(Command.like).querySelector('.turn-off'), isNull);
     expect(status(), contains("can't be changed"));
