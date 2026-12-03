@@ -1,3 +1,7 @@
+## Unreleased
+
+- The line along the player that shows whether it has the focus is now hidden by default. To show it, turn on **Show whether the player has the focus** in the extension's options.
+
 ## 1.5.2
 
 - The line along the player that shows whether it has the focus can now be hidden, on video pages and Shorts, by turning off **Show whether the player has the focus** in the extension's options.
