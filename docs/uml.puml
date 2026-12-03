@@ -404,6 +404,7 @@ class "youtube_kbd_nav::src::settings::setting_storage.dart::ChromeSettingStorag
   {static} -Keymap _keymapFrom()
   {static} -JSAny _keymapToJs()
   {static} -bool _onUnlessTurnedOff()
+  {static} -bool _offUnlessTurnedOn()
   {static} -JSAny _boolToJs()
 }
 
