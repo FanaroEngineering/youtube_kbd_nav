@@ -155,6 +155,7 @@ class "youtube_kbd_nav::src::components::shorts.dart::Shorts" {
   {static} -String _expanded
   {static} -String _commentsPanel
   {static} -String _descriptionPanel
+  {static} -String _buttonsGapId
   -Document _document
   -Popups _popups
   -Element? _player
@@ -166,6 +167,7 @@ class "youtube_kbd_nav::src::components::shorts.dart::Shorts" {
   -bool _isExpanded()
   +void togglePlayback()
   +Future<void> togglePip()
+  +void spaceOutButtons()
   +void like()
   +void dislike()
   +Future<void> toggleSubscription()
